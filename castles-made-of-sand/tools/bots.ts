@@ -25,6 +25,14 @@ for (const st of styles) {
   }
   if (bad.length) console.log(`  ${bad.length} partie(s) avec problème`);
 }
+console.log("\n== par branche");
+for (const b of [...new Set(all.map((r) => r.branch))]) {
+  const rs = all.filter((r) => r.branch === b);
+  const endings: Record<string, number> = {};
+  for (const r of rs) endings[r.ending] = (endings[r.ending] ?? 0) + 1;
+  const avg = (f: (r: RunResult) => number) => Math.round(rs.reduce((a, r) => a + f(r), 0) / rs.length);
+  console.log(`${b} (${rs.length}) : ${Object.entries(endings).sort((a, x) => x[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(" · ")} · jour ${avg((r) => r.day)} · rang ${(rs.reduce((a, r) => a + r.rank, 0) / rs.length).toFixed(2)} · argent ${avg((r) => r.money)}`);
+}
 const seen = new Set(all.map((r) => r.ending));
 console.log(`\nfins vues : ${[...seen].join(", ")}`);
 const ev = new Set(all.flatMap((r) => r.events));

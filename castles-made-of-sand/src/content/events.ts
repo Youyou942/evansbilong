@@ -14,6 +14,7 @@ import type { GameState } from "../engine/types.ts";
 import { dateLabel, g, log, money, narr, say } from "../engine/util.ts";
 import { activeMembers, districtName, memberById, placeFor, playerBusinesses, RANKS, relFaction, relNpc, streetPlace } from "../engine/world.ts";
 import { BUSINESS } from "./businesses.ts";
+import { chiefName, FIRST_BUSINESSES, isBranch } from "./branches.ts";
 import { SURNAMES } from "./recruits.ts";
 
 type D = Record<string, string | number | boolean>;
@@ -37,7 +38,7 @@ registerEvent({
   id: "intro",
   title: "Lundi 4 mars 2002",
   once: true,
-  when: (gs) => gs.day === 1 && gs.phase === 0,
+  when: (gs) => gs.day === 1 && gs.phase === 0 && (gs.player.branch || "quartiere") === "quartiere",
   text: (gs) =>
     `La lire est morte il y a quatre jours. Naples compte en euros, et Naples compte mal. Dans l'arrière-salle de la trattoria « Chez Babà », sous une photo de Maradona, Babà s'essuie la bouche et te regarde comme on regarde un cheval qu'on vient d'acheter.\n\n« Alors c'est toi, ${gs.player.name}. On m'a dit du bien. On m'a dit du mal aussi, ça, c'est bon signe. » Il pousse vers toi une enveloppe épaisse, scellée de scotch marron. « Bottarga, au Bar du Port. Tu lui donnes ça, il te donne deux mille euros, tu me les rapportes. Simple. Si c'est fait avant jeudi, tu es des nôtres. »\n\nIl sourit. « Et ne l'ouvre pas, hein. Ce n'est pas de la curiosité qu'on attend d'un soldat. »`,
   choices: () => [
@@ -118,8 +119,13 @@ registerEvent({
       promote(gs2, Number(d.to ?? gs.player.rank + 1), "Tu peux maintenant recruter tes propres hommes.");
       if (gs2.player.rank === 1 && !gs2.flags.businessesGiven) {
         gs2.flags.businessesGiven = true;
-        for (const id of ["tabacchi_capuano", "basso_nannina"]) gs2.businesses[id].protector = "player";
-        log(gs2, "gain", "Babà te confie deux commerces des Quartieri : la Tabac Liquirizia et la blanchisserie de Ricotta. Leur argent de protection est à toi, moins le tribut.");
+        const gift = (FIRST_BUSINESSES[gs2.player.branch || "quartiere"] ?? []).filter((id) => gs2.businesses[id] && gs2.businesses[id].protector !== "player");
+        for (const id of gift) gs2.businesses[id].protector = "player";
+        if (gift.length) log(gs2, "gain", `${chiefName(gs2)} te confie ${gift.map((id) => BUSINESS[id].name).join(" et ")}. Leur argent de protection est à toi, moins le tribut.`);
+        else {
+          addMoney(gs2, 3000, "la prime d'entrée de la Squadra");
+          log(gs2, "sys", "La Squadra ne protège pas de commerces : elle paie ses contrats. Tu peux maintenant recruter tes propres hommes.");
+        }
       }
     }),
   ],
@@ -129,12 +135,13 @@ registerEvent({
   id: "caposquadra",
   title: "Une place de chef d'équipe",
   text: (gs) => {
+    if (!isBranch(gs, "quartiere")) return `Mista en personne passe te voir, un dimanche soir. Il commande un café, ne le boit pas. « ${chiefName(gs)} dit du bien de toi. Le Boss aussi, ce qui est plus rare. Une place de chef d'équipe : tu commanderas jusqu'à cinq hommes. » Il compte sur ses doigts et s'arrête avant le quatrième. « Tu dis oui, j'espère. »`;
     const nicolaAlive = gs.npcs.nicola.alive && !gs.flags.nicolaOut;
     return `Mista en personne passe au Café du Corso, un dimanche soir. Il commande un café, ne le boit pas. « Une place de chef d'équipe s'est libérée chez Babà. Il veut la donner à son neveu. Le Boss, lui, regarde qui la mérite. »${nicolaAlive ? " Il compte sur ses doigts, s'arrête avant le quatrième. « Toi ou Rhum. Je repasse dans une semaine. »" : " « Rhum n'est plus dans la course. Il reste toi. »"}`;
   },
   choices: (gs) => {
     const nicolaAlive = gs.npcs.nicola.alive && !gs.flags.nicolaOut;
-    if (!nicolaAlive) return [ch("ok", "Accepter la place", (gs2) => promote(gs2, 2, "Tu peux commander jusqu'à cinq hommes."))];
+    if (!nicolaAlive || !isBranch(gs, "quartiere")) return [ch("ok", "Accepter la place", (gs2) => promote(gs2, 2, "Tu peux commander jusqu'à cinq hommes."))];
     return [
       ch("merito", "Laisser le mérite parler (ce que tu rapportes et ce qu'on dit de toi)", (gs2) => {
         const mine = gs2.rep.rispetto + gs2.rep.favore + Math.min(30, gs2.player.jobsDone * 4);

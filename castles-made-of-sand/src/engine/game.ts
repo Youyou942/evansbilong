@@ -5,7 +5,7 @@ import "../content/index.ts";
 import { cityOptions } from "./city.ts";
 import { eventOptions, openEvent } from "./events.ts";
 import { closeScene, sceneOptions } from "./scene.ts";
-import { newGame as createState, SAVE_VERSION, type Setup } from "./state.ts";
+import { migrate, newGame as createState, SAVE_VERSION, type Setup } from "./state.ts";
 import { advancePhase, phaseStart, sleeping } from "./time.ts";
 import type { Choice, GameState, Option } from "./types.ts";
 import { log } from "./util.ts";
@@ -93,5 +93,6 @@ export function save(gs: GameState): string {
 export function load(json: string): GameState {
   const gs = JSON.parse(json) as GameState;
   if (!gs || typeof gs !== "object" || gs.version !== SAVE_VERSION) throw new Error("sauvegarde incompatible");
+  migrate(gs);
   return gs;
 }

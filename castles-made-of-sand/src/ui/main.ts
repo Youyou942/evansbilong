@@ -1,6 +1,7 @@
 // L'interface : du texte et des boutons, rien d'autre. Toute la logique est dans le moteur.
 
 import { BACKGROUNDS } from "../content/backgrounds.ts";
+import { BRANCHES } from "../content/branches.ts";
 import { PLAYABLE_STANDS } from "../content/stands.ts";
 import { act, load, newGame, options, save } from "../engine/game.ts";
 import type { GameState, LogEntry, Option } from "../engine/types.ts";
@@ -266,6 +267,20 @@ function buildSetup(): void {
     l.append(r, t);
     bg.append(l);
   });
+  const br = $("f-branch");
+  br.textContent = "";
+  BRANCHES.forEach((b, i) => {
+    const l = el("label", "choice");
+    const r = el("input");
+    r.type = "radio";
+    r.name = "branch";
+    r.value = b.id;
+    if (i === 0) r.checked = true;
+    const t = el("div");
+    t.append(el("b", "", b.name), el("span", "", `${b.desc} ${b.perk} Le danger : ${b.danger}`));
+    l.append(r, t);
+    br.append(l);
+  });
   const st = $("f-stand");
   st.textContent = "";
   PLAYABLE_STANDS.forEach((s, i) => {
@@ -291,6 +306,7 @@ function buildSetup(): void {
         name: String(f.get("name") ?? "").trim() || "Gnocchi",
         sex: f.get("sex") === "f" ? "f" : "m",
         background: String(f.get("bg") ?? BACKGROUNDS[0].id),
+        branch: String(f.get("branch") ?? BRANCHES[0].id),
         stand: String(f.get("stand") ?? PLAYABLE_STANDS[0].id),
       });
     } catch (e) {

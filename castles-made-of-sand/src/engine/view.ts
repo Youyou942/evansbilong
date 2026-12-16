@@ -18,7 +18,25 @@ import { activeMembers, districtName, npcWhere, playerBusinesses, RANKS } from "
 
 export function statusLine(gs: GameState): string {
   const ep = currentEpithet(gs);
-  return `${dateLabel(gs.day)} · ${PHASES[gs.phase]} · ${districtName(gs.player.district)} · ${money(gs.player.money)} · ${RANKS[gs.player.rank]}${ep ? ` « ${ep} »` : ""}`;
+  return `${dateLabel(gs.day)} · ${PHASES[gs.phase]} · ${districtName(gs.player.district)} · ${money(gs.player.money)} · ${RANKS[gs.player.rank]}${ep ? ` « ${ep} »` : ""} · ${fugoLine(gs)}`;
+}
+
+/** Où en est Fugo avec toi : la menace qui plane sur toute la partie. */
+export function fugoLine(gs: GameState): string {
+  const d = gs.don;
+  if (d.fugoKilled) return "Fugo est mort";
+  if (d.fugoSpared || d.fugoDefeated) return d.fugo === "caccia" || d.fugo === "condanna" ? "Fugo reviendra" : "Fugo t'a laissé la vie";
+  switch (d.fugo) {
+    case "osservato": return "Fugo : le sommet te fait surveiller";
+    case "verifica": return "Fugo enquête sur toi";
+    case "condanna": return "Fugo a l'ordre de te tuer";
+    case "caccia": return "Fugo te chasse";
+    default: {
+      const s = gs.rep.sospetto;
+      if (s >= 20) return "Fugo : ton nom circule au sommet";
+      return gs.flags.fugoKnowsName ? "Fugo connaît ton nom" : "Fugo ne sait pas qui tu es";
+    }
+  }
 }
 
 export function daysLeft(gs: GameState): number {

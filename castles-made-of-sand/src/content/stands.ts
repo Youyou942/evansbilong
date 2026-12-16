@@ -159,6 +159,15 @@ export const STANDS: StandDef[] = [
     abilities: [],
   },
   {
+    id: "white_rabbit",
+    name: "WHITE RABBIT",
+    song: "Jefferson Airplane",
+    user: "tartufo",
+    stats: "Puissance E · Vitesse C · Portée B · Durée A · Précision C · Potentiel B",
+    desc: "Un lapin blanc aux yeux rouges qui court dans la tête des gens. Ceux qu'il traverse voient ce qui n'existe pas : un mur, un ami, un ennemi. Ça ne tue pas. Ça fait faire des erreurs.",
+    abilities: [],
+  },
+  {
     id: "ring_of_fire",
     name: "RING OF FIRE",
     song: "Johnny Cash",

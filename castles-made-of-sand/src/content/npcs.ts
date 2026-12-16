@@ -114,6 +114,31 @@ export const NPCS: NpcDef[] = [
     contacts: ["nduja", "calamaro", "nicola"], ai: "sicario",
     greet: ["Elle retire un gant, doigt par doigt, puis se ravise. « Pas aujourd'hui. Qu'est-ce que tu veux ? »"],
   },
+  // ------------------------------------------------------------ la cellule des stupéfiants (clandestine)
+  {
+    id: "tartufo", name: "Tartufo", short: "Tartufo", sex: "m", role: "chef de la cellule des stupéfiants",
+    faction: "narcos", passione: true, civilian: false, schedule: ["sanita", "sanita", "forcella", "sanita"],
+    talk: 0.4, standUser: true, stand: "white_rabbit", forza: 2, astuzia: 5, carisma: 4, sangue: 3, hiddenUntil: "tartufo_visible",
+    desc: "Un ancien chimiste de l'équipe de Vladimir Kocaqi, le seul à être sorti vivant de la purge. Lunettes rondes, mains très propres, un rire d'enfant. Il dit que Giorno passera, et que la poudre restera.",
+    contacts: ["porcino", "cardoncello"], ai: "capo", armed: "pistola",
+    greet: ["Il essuie ses lunettes. « Tu as été suivi ? Non ? Tu en es sûr ? Bien. »"],
+  },
+  {
+    id: "porcino", name: "Porcino", short: "Porcino", sex: "m", role: "revendeur de la cellule",
+    faction: "narcos", passione: true, civilian: false, schedule: ["forcella", "chiaia", "chiaia", "vomero"],
+    talk: 0.5, standUser: false, forza: 3, astuzia: 2, carisma: 3, sangue: 2, hiddenUntil: "tartufo_visible",
+    desc: "Gros, rieur, toujours en survêtement. Il vend aux étudiants de Chiaia et aux fils de bonne famille du Vomero. Il a peur du noir depuis qu'il a vu ce qui reste d'un homme touché par Purple Haze.",
+    contacts: ["tartufo", "cardoncello"], ai: "teppista", armed: "coltello",
+    greet: ["« Ah, c'est toi. J'ai cru que c'était… non, rien. Ça va ? »"],
+  },
+  {
+    id: "cardoncello", name: "Cardoncello", short: "Cardoncello", sex: "f", role: "chimiste de la cellule",
+    faction: "narcos", passione: true, civilian: false, schedule: ["sanita", "sanita", "sanita", "sanita"],
+    talk: 0.3, standUser: false, forza: 1, astuzia: 4, carisma: 2, sangue: 4, hiddenUntil: "tartufo_visible",
+    desc: "Une étudiante en pharmacie, maigre, qui ne dort jamais. Elle cuisine dans une cave de la Sanità et compte les grammes à voix haute.",
+    contacts: ["tartufo"], ai: "civile",
+    greet: ["Elle ne lève pas les yeux de sa balance. « Quarante-deux, quarante-trois… Quoi ? »"],
+  },
   // ------------------------------------------------------------ la police
   {
     id: "esposito", name: "Carbonara", short: "le commissaire Carbonara", sex: "m", role: "commissaire de police",

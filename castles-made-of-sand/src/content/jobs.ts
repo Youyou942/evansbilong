@@ -432,8 +432,8 @@ registerGoal({
 registerJob({
   id: "scorta_carico",
   giver: "limoncello",
-  minRank: 1,
-  weight: (gs) => (gs.factions.limoncello.rel >= -10 ? 3 : 0),
+  minRank: 0,
+  weight: (gs) => (gs.factions.limoncello.rel >= -10 && (gs.player.rank >= 1 || gs.player.branch === "porto") ? 3 : 0),
   create: (gs, job) => {
     job.title = "La cargaison de nuit";
     job.brief = "Une cargaison de cigarettes arrive au quai 9. Limoncello veut quelqu'un de sûr pour la garder jusqu'à l'aube. Le soir ou la nuit, au port.";

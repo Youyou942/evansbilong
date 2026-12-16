@@ -132,7 +132,7 @@ topic({
   id: "limo_lavoro",
   npc: "limoncello",
   label: "« Je peux travailler pour toi ? »",
-  when: (gs) => gs.player.rank >= 1 && !activeJobs(gs).some((j) => j.giver === "limoncello"),
+  when: (gs) => (gs.player.rank >= 1 || gs.player.branch === "porto") && !activeJobs(gs).some((j) => j.giver === "limoncello"),
   run: (gs, s, t) => {
     if (gs.factions.limoncello.rel < -10) {
       npcSays(gs, t, "« Pour moi ? Après ce que tu as fait ? Non. »");
@@ -388,10 +388,39 @@ topic({
   id: "nduja_lavoro",
   npc: "nduja",
   label: "« Le Boss a besoin de quelqu'un ? »",
-  when: (gs) => gs.player.rank >= 2 && !activeJobs(gs).some((j) => j.giver === "nduja"),
+  when: (gs) => (gs.player.rank >= 2 || gs.player.branch === "squadra") && !activeJobs(gs).some((j) => j.giver === "nduja"),
   run: (gs, s, t) => {
     const j = offerJob(gs, "nduja");
-    npcSays(gs, t, j ? "Il pose une carte à jouer sur la table. Un nom au dos." : "« Non. »");
+    npcSays(gs, t, j ? `Il pose une carte à jouer sur la table. Un nom au dos. ${j.brief}` : "« Non. »");
+  },
+  repeat: true,
+});
+
+// ---------------------------------------------------------------- la cellule de Tartufo
+
+topic({
+  id: "tartufo_lavoro",
+  npc: "tartufo",
+  label: "« Il y a de la marchandise à livrer ? »",
+  when: (gs) => gs.player.branch === "droga" && !activeJobs(gs).some((j) => j.giver === "tartufo"),
+  run: (gs, s, t) => {
+    if (Number(gs.flags.lieLow ?? 0) > gs.day) {
+      npcSays(gs, t, "« Pas cette semaine. Fugo est dans le quartier. On se fait oublier. »");
+      return;
+    }
+    const j = offerJob(gs, "tartufo");
+    npcSays(gs, t, j ? `Il pèse un paquet, le scelle. « ${j.brief} »` : "« Rien ce soir. Les rues sont trop calmes, ça ne me plaît pas. »");
+  },
+  repeat: true,
+});
+
+topic({
+  id: "tartufo_fugo",
+  npc: "tartufo",
+  label: "« Comment Fugo a-t-il eu l'équipe de Kocaqi ? »",
+  run: (gs, s, t) => {
+    npcSays(gs, t, "« Il était des leurs, avant. Il a hésité, à Venise, quand Bucciarati a trahi Diavolo. Pour se faire pardonner, Giorno l'a envoyé contre nous. Il a tué Kocaqi, Volpe, Angelica. Tous. » Il remonte ses lunettes. « Un homme qui a quelque chose à prouver, c'est le pire ennemi qu'on puisse avoir. »");
+    for (const id of ["kocaqi", "volpe", "angelica"]) gs.known[id] = Math.max(gs.known[id] ?? 0, 1);
   },
 });
 

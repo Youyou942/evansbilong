@@ -17,6 +17,7 @@ export const FACTION_NAME: Record<FactionId, string> = {
   struffoli: "les hommes de Struffoli",
   pastiera: "les hommes du Professeur",
   squadra: "l'équipe d'assassins",
+  narcos: "la cellule de Tartufo",
   vertice: "le sommet de Passione",
   polizia: "la police",
   civili: "les gens",
@@ -31,6 +32,7 @@ export const FACTION_CAPO: Partial<Record<FactionId, string>> = {
   struffoli: "struffoli",
   pastiera: "pastiera",
   squadra: "nduja",
+  narcos: "tartufo",
 };
 
 export const RIVALS: FactionId[] = ["baba", "limoncello", "struffoli", "pastiera"];

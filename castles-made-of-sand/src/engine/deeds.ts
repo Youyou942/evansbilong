@@ -310,6 +310,7 @@ function factionReport(gs: GameState, d: Deed, f: FactionId): void {
   const st = gs.factions[f];
   if (!st || !st.alive) return;
   if (f === "baba" && d.rule === "droga") return; // Babà ne dénonce pas ce qu'il fait lui-même
+  if (f === "narcos") return; // la cellule ne parle pas au Boss
   if (f === "baba" && gs.flags.babaLeverage) return;
   const rel = st.rel;
   const p = rel < 0 ? 0.42 : rel < 30 ? 0.22 : 0.07;

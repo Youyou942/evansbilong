@@ -1,6 +1,7 @@
 // Création d'une partie : l'état de départ, entièrement sérialisable.
 
 import { BACKGROUND } from "../content/backgrounds.ts";
+import { BRANCH } from "../content/branches.ts";
 import { BUSINESSES } from "../content/businesses.ts";
 import { NPCS } from "../content/npcs.ts";
 import { STAND } from "../content/stands.ts";
@@ -15,6 +16,7 @@ export interface Setup {
   name: string;
   sex: Sex;
   background: string;
+  branch?: string;
   stand: string;
 }
 
@@ -25,6 +27,8 @@ function faction(id: FactionId, strength: number, money: number, favor: number, 
 export function newGame(setup: Setup): GameState {
   const bg = BACKGROUND[setup.background];
   if (!bg) throw new Error(`origine inconnue : ${setup.background}`);
+  const br = BRANCH[setup.branch ?? "quartiere"];
+  if (!br) throw new Error(`branche inconnue : ${setup.branch}`);
   if (!STAND[setup.stand]?.playable) throw new Error(`Stand non jouable : ${setup.stand}`);
   const seed = typeof setup.seed === "number" ? setup.seed >>> 0 : seedFrom(String(setup.seed ?? `${setup.name}-${Date.now()}`));
 
@@ -39,13 +43,14 @@ export function newGame(setup: Setup): GameState {
       name: setup.name.trim() || "Inconnu",
       sex: setup.sex,
       background: bg.id,
+      branch: br.id,
       stand: setup.stand,
       attrs: { ...bg.attrs },
       ferite: 0,
       spirito: 10,
-      money: bg.money,
+      money: bg.money + (br.money ?? 0),
       rank: 0,
-      district: "quartieri",
+      district: br.district,
       marks: [],
       brothers: [],
       items: {},
@@ -76,8 +81,10 @@ export function newGame(setup: Setup): GameState {
       struffoli: faction("struffoli", 50, 40000, 60, 0, 35),
       pastiera: faction("pastiera", 45, 90000, 40, 0, 90),
       squadra: faction("squadra", 60, 20000, 70, -10, 60),
+      narcos: faction("narcos", 20, 50000, 0, 0, 70),
     },
     deeds: [],
+    known: {},
     secrets: {
       baba_droga: { id: "baba_droga", about: "baba", known: false, exposed: false, usedForBlackmail: false },
       limoncello_conti: { id: "limoncello_conti", about: "limoncello", known: false, exposed: false, usedForBlackmail: false },
@@ -90,7 +97,7 @@ export function newGame(setup: Setup): GameState {
     scene: null,
     events: [],
     firedEvents: {},
-    flags: { capoOf: "baba" },
+    flags: { capoOf: br.capo },
     don: {
       fugo: "nessuno",
       fugoSince: 0,
@@ -128,6 +135,20 @@ export function newGame(setup: Setup): GameState {
     gs.businesses[b.id] = { id: b.id, protector: b.protector, prosperity: 70 + ((b.base * 7) % 25), sentiment: 0, paidThisWeek: false, pressure: 0, damaged: 0, owned: false };
   }
   if (bg.rep) for (const [k, v] of Object.entries(bg.rep)) (gs.rep as unknown as Record<string, number>)[k] += v;
+  if (br.rep) for (const [k, v] of Object.entries(br.rep)) (gs.rep as unknown as Record<string, number>)[k] += v;
+  for (const [id, v] of Object.entries(br.rel ?? {})) if (gs.npcs[id]) gs.npcs[id].rel += v;
+  if (br.flag) gs.flags[br.flag] = true;
+  gs.factions[br.capo].rel += 20;
   updateLocations(gs);
   return gs;
+}
+
+/** Les parties sauvegardées avant l'arrivée d'un contenu : on complète ce qui manque. */
+export function migrate(gs: GameState): void {
+  if (!gs.player.branch) gs.player.branch = "quartiere";
+  if (!gs.factions.narcos) gs.factions.narcos = faction("narcos", 20, 50000, 0, 0, 70);
+  for (const n of NPCS) {
+    if (!gs.npcs[n.id]) gs.npcs[n.id] = { id: n.id, alive: true, district: null, rel: 0, fear: 0, silencedUntil: 0, status: [], met: false, memory: [] };
+  }
+  if (!gs.known) gs.known = {};
 }

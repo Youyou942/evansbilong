@@ -1,5 +1,6 @@
 // Territoire et argent (bible §5.8) : le pizzo, le tribut, les commerces.
 
+import { NPC } from "../content/npcs.ts";
 import { BUSINESS, BUSINESSES } from "../content/businesses.ts";
 import { commitDeed } from "./deeds.ts";
 import { addMoney, addRep } from "./rep.ts";
@@ -58,7 +59,7 @@ export function tributeTarget(gs: GameState): string {
   const c = myCapo(gs);
   if (c === "vertice") return "au Boss";
   const npc = FACTION_CAPO[c];
-  return npc === "baba" ? "à Babà" : `à ${FACTION_NAME[c]}`;
+  return npc && NPC[npc] ? `à ${NPC[npc].short}` : `à ${FACTION_NAME[c]}`;
 }
 
 export function payTribute(gs: GameState, mult: number): void {
@@ -88,7 +89,7 @@ export function cheatTribute(gs: GameState): void {
   if (noticed) {
     d.knownBy.push(capo === "vertice" ? "don" : `f:${capo}`);
     d.revealed.push(capo === "vertice" ? "don" : `f:${capo}`);
-    log(gs, "warn", capo === "vertice" ? "Murolo recompte. Il a remarqué." : "Babà recompte les billets deux fois. Il fronce les sourcils.");
+    log(gs, "warn", capo === "vertice" ? "Murolo recompte. Il a remarqué." : `${NPC[FACTION_CAPO[capo] ?? ""]?.short ?? "Ton capo"} recompte les billets deux fois. Il fronce les sourcils.`);
     if (capo === "vertice") addRep(gs, "sospetto", 8, "des comptes trafiqués");
     else gs.factions[capo].rel = clamp(gs.factions[capo].rel - 10, -100, 100);
   }

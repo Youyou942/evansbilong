@@ -26,6 +26,7 @@ export type FactionId =
   | "struffoli"
   | "pastiera"
   | "squadra"
+  | "narcos"
   | "vertice"
   | "polizia"
   | "civili"
@@ -85,6 +86,7 @@ export interface PlayerState {
   name: string;
   sex: Sex;
   background: string;
+  branch: string; // la branche de Passione rejointe au départ
   stand: string;
   attrs: Record<Attr, number>;
   ferite: number; // 0 indemne .. 4 mort
@@ -402,6 +404,7 @@ export interface GameState {
   candidates: Candidate[];
   businesses: Record<string, BusinessState>;
   factions: Record<string, FactionState>;
+  known: Record<string, number>; // l'organigramme : 1 entendu parler, 2 vu
   deeds: Deed[];
   secrets: Record<string, Secret>;
   jobs: Job[];

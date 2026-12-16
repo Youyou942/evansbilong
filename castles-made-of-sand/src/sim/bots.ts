@@ -8,6 +8,7 @@ import { DISTRICT, NAPLES } from "../content/districts.ts";
 import { NPC } from "../content/npcs.ts";
 import { PLAYABLE_STANDS } from "../content/stands.ts";
 import { BACKGROUNDS } from "../content/backgrounds.ts";
+import { BRANCHES } from "../content/branches.ts";
 import { npcWhere } from "../engine/world.ts";
 import { squadLimit } from "../engine/squad.ts";
 
@@ -103,6 +104,10 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
   if (id === "sc:bribe") s += gs.player.money > 3000 ? 1.5 : -1;
   if (id.startsWith("ev:")) s += 1 + (pc - 50) / 40;
   if (id.startsWith("ev:fuggi") || id === "ev:parti" || id === "ev:esilio") s -= 3 - st.care;
+  if (id === "ev:fuit") s -= 4 - st.care;
+  if (id === "ev:vende") s += st.care * 1.5 - st.vice;
+  if (id === "ev:mente") s += st.nerve + st.vice * 0.5 - 1;
+  if (id === "ev:attaque") s += st.nerve - st.care * 2 - 1;
   if (id.startsWith("ev:paga") || id === "ev:dono") s += 1 + st.climb + st.care;
   // La ville.
   if (id.startsWith("biz:")) {
@@ -260,6 +265,7 @@ export function checkInvariants(gs: GameState): string[] {
 // ---------------------------------------------------------------- une partie
 
 export interface RunResult {
+  branch: string;
   seed: number;
   style: string;
   ending: string;
@@ -277,12 +283,14 @@ export interface RunResult {
   events: string[];
 }
 
-export function playGame(seed: number, styleId: string, maxActions = 8000, checkEvery = 1): RunResult {
+export function playGame(seed: number, styleId: string, maxActions = 8000, checkEvery = 1, branchId?: string): RunResult {
   const st = STYLES[styleId];
   const rnd = makeRnd(seed * 31 + styleId.length);
   const bg = BACKGROUNDS[Math.floor(rnd() * BACKGROUNDS.length)].id;
   const stand = PLAYABLE_STANDS[Math.floor(rnd() * PLAYABLE_STANDS.length)].id;
-  const gs = newGame({ seed, name: "Bot", sex: rnd() < 0.5 ? "m" : "f", background: bg, stand });
+  const sex = rnd() < 0.5 ? "m" : "f";
+  const branch = branchId ?? BRANCHES[seed % BRANCHES.length].id;
+  const gs = newGame({ seed, name: "Bot", sex, background: bg, stand, branch });
   const errors: string[] = [];
   let crash: string | undefined;
   let i = 0;
@@ -311,6 +319,7 @@ export function playGame(seed: number, styleId: string, maxActions = 8000, check
   return {
     seed,
     style: styleId,
+    branch: gs.player.branch,
     ending: gs.mode.kind === "end" ? gs.mode.ending : crash ? "CRASH" : "en cours",
     day: gs.day,
     actions: gs.stats.actions,

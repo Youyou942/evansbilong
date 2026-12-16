@@ -2,6 +2,7 @@
 // soupçon et menace mènent à la surveillance de Murolo, à la verifica de Fugo,
 // puis à la condanna. Fugo n'est pas un monstre ; Purple Haze, si.
 
+import { chiefName } from "../content/branches.ts";
 import { DISTRICT, NAPLES } from "../content/districts.ts";
 import { hotDeeds, learn, silencedUntil, fearOf } from "./deeds.ts";
 import { endGame } from "./endings.ts";
@@ -85,7 +86,7 @@ function promotionCheck(gs: GameState): void {
   if (!promotionsOpen(gs)) return;
   const p = gs.player;
   if (p.rank === 0 && gs.day >= 13 && gs.rep.favore >= 15) {
-    pushEvent(gs, "promozione", { to: 1, why: "Babà a fini par se décider : tu as fait tes preuves, à ta façon." });
+    pushEvent(gs, "promozione", { to: 1, why: `${chiefName(gs)} a fini par se décider : tu as fait tes preuves, à ta façon.` });
     return;
   }
   if (p.rank === 1 && gs.rep.rispetto >= 30 && gs.rep.favore >= 35 && activeMembers(gs).length >= 1 && gs.day >= 10) {
