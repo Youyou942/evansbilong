@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castles Made of Sand</title>
+<meta name="claude:search" content="Jeu de rôle textuel sans images, inspiré de la partie 5 de JoJo : on incarne une recrue de la Passione à Naples en 2002, on monte une bande, on gagne du respect, et on évite que le Boss n'envoie Fugo. On choisit ses actions dans des listes de boutons, et chaque choix affiche sa chance et son risque. Fiction interactive, jeu de mafia, gestion de réputation.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header id="top">
+  <div id="brand">Castles Made of Sand</div>
+  <div id="status" aria-live="polite"></div>
+  <nav id="tools">
+    <button id="b-carnet" type="button" hidden>Carnet</button>
+    <button id="b-org" type="button" hidden>Passione</button>
+    <button id="b-save" type="button" hidden>Sauvegarde</button>
+    <claude-share></claude-share>
+  </nav>
+</header>
+
+<main id="start">
+  <h1>Castles Made of Sand</h1>
+  <p class="lead">Naples, mars 2002. Giorno Giovanna est le Boss de Passione depuis deux ans. Tu es une recrue sans nom. Tu as quatre-vingt-dix jours pour te faire un nom, une bande, une place — ou pour disparaître.</p>
+  <p class="lead">Ce que tu fais se sait. Ce qui se sait remonte. Et quand le Boss s'inquiète, il envoie Fugo.</p>
+  <div id="resume"></div>
+  <form id="setup">
+    <fieldset>
+      <legend>Qui es-tu ?</legend>
+      <label class="field">Ton nom <input id="f-name" name="name" maxlength="28" autocomplete="off" value="Tonio"></label>
+      <div class="row" role="radiogroup" aria-label="Genre">
+        <label><input type="radio" name="sex" value="m" checked> Un homme</label>
+        <label><input type="radio" name="sex" value="f"> Une femme</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>D'où viens-tu ?</legend>
+      <div id="f-bg" class="choices"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Quelle branche de Passione rejoins-tu ?</legend>
+      <div id="f-branch" class="choices"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Ton Stand</legend>
+      <div id="f-stand" class="choices"></div>
+    </fieldset>
+    <details>
+      <summary>Graine de la partie (facultatif)</summary>
+      <label class="field">Graine <input id="f-seed" name="seed" inputmode="numeric" autocomplete="off" placeholder="au hasard"></label>
+    </details>
+    <button id="go" type="submit" class="primary">Entrer dans Passione</button>
+  </form>
+</main>
+
+<main id="game" hidden>
+  <section id="log" aria-label="Récit"></section>
+  <section id="side" aria-label="Actions">
+    <div id="scene"></div>
+    <div id="actions"></div>
+  </section>
+</main>
+
+<dialog id="carnet">
+  <form method="dialog" class="dhead"><h2>Carnet</h2><button type="submit">Fermer</button></form>
+  <div id="carnet-body"></div>
+</dialog>
+
+<dialog id="org" class="wide">
+  <form method="dialog" class="dhead"><h2>L'organigramme de Passione</h2><button type="submit">Fermer</button></form>
+  <p class="muted" id="org-count"></p>
+  <div id="org-body"></div>
+</dialog>
+
+<dialog id="savebox">
+  <form method="dialog" class="dhead"><h2>Sauvegarde</h2><button type="submit">Fermer</button></form>
+  <p id="save-where" class="muted"></p>
+  <p><button id="b-copy" type="button">Copier le code de sauvegarde</button> <span id="copy-msg" class="muted"></span></p>
+  <label class="field">Coller un code pour reprendre une partie
+    <textarea id="code-in" rows="4" spellcheck="false"></textarea>
+  </label>
+  <p><button id="b-load" type="button">Charger ce code</button> <span id="load-msg" class="muted"></span></p>
+  <div id="cloud-games"></div>
+  <hr>
+  <p><button id="b-new" type="button" class="danger">Nouvelle partie</button> <span id="new-msg" class="muted"></span></p>
+</dialog>
+
+<script>/*JS*/</script>
+</body>
+</html>

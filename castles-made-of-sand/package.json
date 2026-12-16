@@ -1,0 +1,18 @@
+{
+  "name": "castles-made-of-sand",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Fan game JoJo textuel et systémique : monter dans Passione, Naples 2002.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.ts",
+    "check": "tsc -p tsconfig.json",
+    "play": "node tools/play.ts",
+    "build": "node tools/build.ts",
+    "bots": "node tools/bots.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.25.10"
+  }
+}
