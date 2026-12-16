@@ -8,7 +8,7 @@ import { activeEnemies, enemies, mkActor, npcActor, registerGoal, startScene, th
 import type { Choice, DistrictId, GameState, Job, SceneState } from "../engine/types.ts";
 import { g, log, money, narr, say } from "../engine/util.ts";
 import { districtName, npcWhere, placeFor, relFaction, relNpc, streetPlace } from "../engine/world.ts";
-import { FIRST_F, FIRST_M, SURNAMES } from "./recruits.ts";
+import { SURNAMES } from "./recruits.ts";
 
 function C(id: string, label: string, group: string, run: () => void, extra: Partial<Choice> = {}): Choice {
   return { id, label, group, run, ...extra };
@@ -19,7 +19,7 @@ function here(gs: GameState, d: DistrictId): boolean {
 }
 
 function genName(gs: GameState, sex: "m" | "f"): string {
-  return `${pick(gs, sex === "f" ? FIRST_F : FIRST_M)} ${pick(gs, SURNAMES)}`;
+  return pick(gs, SURNAMES);
 }
 
 function jobOf(gs: GameState, s: SceneState): Job | undefined {
@@ -30,13 +30,13 @@ function jobOf(gs: GameState, s: SceneState): Job | undefined {
 function deliverOptions(gs: GameState, job: Job, sum: number, what: string): Choice[] {
   const out: Choice[] = [];
   const babaHere = npcWhere(gs, job.giver) === gs.player.district;
-  out.push(C(`job:${job.id}:remettre`, `Remettre ${money(sum)} à ${job.giver === "baba" ? "Babà" : "ton capo"} (${what})`, "Incarichi", () => {
+  out.push(C(`job:${job.id}:remettre`, `Remettre ${money(sum)} à ${job.giver === "baba" ? "Babà" : "ton capo"} (${what})`, "Missions", () => {
     addMoney(gs, -sum, "remis à ton capo");
-    say(gs, "Babà", pick(gs, ["« Bravo, figlio mio. Bravo. »", "« Tout y est ? Tout y est. Je savais que je pouvais compter sur toi. »"]));
+    say(gs, "Babà", pick(gs, ["« Bravo, mon garçon. Bravo. »", "« Tout y est ? Tout y est. Je savais que je pouvais compter sur toi. »"]));
     completeJob(gs, job);
     if (job.template === "busta") gs.flags.bustaDone = true;
   }, { disabled: !babaHere ? "Babà n'est pas ici en ce moment" : gs.player.money < sum ? "tu n'as plus la somme" : undefined, hint: "mission accomplie" }));
-  out.push(C(`job:${job.id}:garder`, `Garder les ${money(sum)} pour toi`, "Incarichi", () => {
+  out.push(C(`job:${job.id}:garder`, `Garder les ${money(sum)} pour toi`, "Missions", () => {
     job.status = "fallita";
     commitDeed(gs, {
       kind: "furto", text: `gardé pour toi l'argent de ${job.giver === "baba" ? "Babà" : "ton capo"}`, rule: "fedelta", severity: 3,
@@ -60,7 +60,7 @@ registerJob({
   weight: () => 0, // donnée par l'événement d'ouverture
   create: (gs, job) => {
     job.title = "L'enveloppe";
-    job.brief = "Livre l'enveloppe de Babà à Peppino, au Bar del Porto, et rapporte les 2 000 € qu'il te donnera.";
+    job.brief = "Livre l'enveloppe de Babà à Bottarga, au Bar du Port, et rapporte les 2 000 € qu'il te donnera.";
     job.district = "porto";
     job.deadline = gs.day + 4;
     job.reward = { money: 300, favore: 10, rispetto: 5 };
@@ -69,7 +69,7 @@ registerJob({
   actions: (gs, job) => {
     const out: Choice[] = [];
     if (job.stage === 0 && !job.data.opened) {
-      out.push(C(`job:${job.id}:ouvrir`, "Ouvrir l'enveloppe", "Incarichi", () => {
+      out.push(C(`job:${job.id}:ouvrir`, "Ouvrir l'enveloppe", "Missions", () => {
         job.data.opened = true;
         narr(gs, "Tu décolles le rabat avec l'ongle. Des billets, un mot griffonné — « pour la semaine, comme d'habitude » — et trois petits sachets de poudre blanche, scotchés au fond.");
         log(gs, "warn", "Babà fait passer de la drogue. Giorno l'a interdite. Si tu livres cette enveloppe, tu es complice. Si tu la gardes, tu as une preuve.");
@@ -78,27 +78,27 @@ registerJob({
       }, { hint: "on ne t'a pas dit de ne pas l'ouvrir" }));
     }
     if (job.stage === 0 && here(gs, "porto")) {
-      out.push(C(`job:${job.id}:livrer`, "Livrer l'enveloppe à Peppino, au Bar del Porto", "Incarichi", () => {
+      out.push(C(`job:${job.id}:livrer`, "Livrer l'enveloppe à Bottarga, au Bar du Port", "Missions", () => {
         job.stage = 1;
         gs.flags.lastPlace = "banchina";
         if (job.data.opened) {
-          narr(gs, "Peppino prend l'enveloppe, vérifie les sachets du bout du pouce, et te tend une liasse. Il sait que tu sais.");
+          narr(gs, "Bottarga prend l'enveloppe, vérifie les sachets du bout du pouce, et te tend une liasse. Il sait que tu sais.");
           commitDeed(gs, {
-            kind: "spaccio", text: "livré de la drogue pour Babà au Bar del Porto", district: "porto", witnesses: ["x:Peppino|porto"], evidence: 1,
+            kind: "spaccio", text: "livré de la drogue pour Babà au Bar du Port", district: "porto", witnesses: ["x:Bottarga|porto"], evidence: 1,
             rep: { onore: -6 },
           });
           gs.flags.babaLeverage = true;
         } else {
-          narr(gs, "Peppino prend l'enveloppe sans un mot et te tend une liasse de billets. « Dis à Babà que c'est bon pour cette semaine. »");
+          narr(gs, "Bottarga prend l'enveloppe sans un mot et te tend une liasse de billets. « Dis à Babà que c'est bon pour cette semaine. »");
         }
-        addMoney(gs, Number(job.data.sum), "la liasse de Peppino");
+        addMoney(gs, Number(job.data.sum), "la liasse de Bottarga");
       }, { costsPhase: true, hint: job.data.opened ? "tu sais ce que tu livres" : "une simple course" , risk: job.data.opened ? "violation" : "" }));
       if (job.data.opened) {
-        out.push(C(`job:${job.id}:mer`, "Jeter les sachets à la mer et livrer l'argent seul", "Incarichi", () => {
+        out.push(C(`job:${job.id}:mer`, "Jeter les sachets à la mer et livrer l'argent seul", "Missions", () => {
           job.stage = 1;
           job.data.dumped = true;
-          narr(gs, "Les trois sachets coulent entre deux coques. Peppino ouvre l'enveloppe, devient blanc, et te tend quand même la liasse. « Babà ne va pas aimer. »");
-          addMoney(gs, Number(job.data.sum), "la liasse de Peppino");
+          narr(gs, "Les trois sachets coulent entre deux coques. Bottarga ouvre l'enveloppe, devient blanc, et te tend quand même la liasse. « Babà ne va pas aimer. »");
+          addMoney(gs, Number(job.data.sum), "la liasse de Bottarga");
           addRep(gs, "onore", 6, "tu as refusé de faire passer la drogue");
           relNpc(gs, "baba", -15);
           gs.flags.babaAngry = true;
@@ -106,17 +106,17 @@ registerJob({
       }
     }
     if (job.stage === 0 && job.data.opened) {
-      out.push(C(`job:${job.id}:garder_preuve`, "Garder l'enveloppe comme preuve contre Babà", "Incarichi", () => {
+      out.push(C(`job:${job.id}:garder_preuve`, "Garder l'enveloppe comme preuve contre Babà", "Missions", () => {
         job.stage = 2;
         job.status = "fallita";
         gs.flags.babaProof = true;
         narr(gs, "Tu glisses l'enveloppe dans ta veste. Babà attendra son argent. Toi, tu tiens quelque chose de plus précieux : la preuve qu'un capo de Giorno vend ce que Giorno a interdit.");
         relNpc(gs, "baba", -30);
         gs.flags.babaAngry = true;
-        log(gs, "sys", "Tu pourras dénoncer Babà au Don, si tu obtiens une audience — ou le faire chanter.");
+        log(gs, "sys", "Tu pourras dénoncer Babà au Boss, si tu obtiens une audience — ou le faire chanter.");
       }, { hint: "la mission échoue ; la preuve reste" }));
     }
-    if (job.stage === 1) out.push(...deliverOptions(gs, job, Number(job.data.sum), "l'argent de Peppino"));
+    if (job.stage === 1) out.push(...deliverOptions(gs, job, Number(job.data.sum), "l'argent de Bottarga"));
     return out;
   },
   onExpire: (gs) => {
@@ -149,7 +149,7 @@ registerJob({
     const out: Choice[] = [];
     const name = String(job.data.name);
     if (job.stage === 0 && here(gs, job.district)) {
-      out.push(C(`job:${job.id}:visite`, `Aller voir ${name} (dette de ${money(Number(job.data.sum))})`, "Incarichi", () => {
+      out.push(C(`job:${job.id}:visite`, `Aller voir ${name} (dette de ${money(Number(job.data.sum))})`, "Missions", () => {
         const debtor = mkActor({
           id: `x:${name}`, name, sex: job.data.sex === "f" ? "f" : "m", side: "enemy", ai: "civile", vt: "civile",
           forza: 2, astuzia: 2, carisma: 2, sangue: job.data.poor ? 2 : 3, resist: job.data.poor ? 999 : 55, attitude: "diffidente",
@@ -158,7 +158,7 @@ registerJob({
           kind: "talk", title: `La dette de ${name}`, place: streetPlace(gs, job.district), actors: [debtor], goal: "job_debito",
           data: { jobId: job.id, incorruptible: true, noPersuade: !!job.data.poor },
           intro: job.data.poor
-            ? `${name} t'ouvre la porte d'un basso humide. Trois enfants derrière. Une odeur de lessive et de friture froide. « Je sais pourquoi tu viens. Je n'ai rien. Rien du tout. »`
+            ? `${name} t'ouvre la porte d'un rez-de-chaussée humide. Trois enfants derrière. Une odeur de lessive et de friture froide. « Je sais pourquoi tu viens. Je n'ai rien. Rien du tout. »`
             : `${name} te reçoit dans l'arrière-boutique, mal rasé, les yeux qui fuient. « Babà t'envoie ? Écoute, j'allais justement… »`,
           tension: 25,
         });
@@ -263,7 +263,7 @@ registerJob({
     const name = String(job.data.name);
     if (job.stage !== 0 || !here(gs, job.district)) return out;
     const vt = job.data.twist === "struffoli" ? "passione" : "criminale";
-    out.push(C(`job:${job.id}:frapper`, `Trouver ${name} et lui donner une leçon`, "Incarichi", () => {
+    out.push(C(`job:${job.id}:frapper`, `Trouver ${name} et lui donner une leçon`, "Missions", () => {
       const target = thug(name, "m", 3, 2, { vt, id: `x:${name}`, morale: 60 });
       const friends = gs.player.rank >= 1 || chance(gs, 0.5) ? [thug(genName(gs, "m"), "m", 2, 2, { morale: 45, vt })] : [];
       if (gs.player.rank >= 1 && chance(gs, 0.5)) friends.push(thug(genName(gs, "m"), "m", 3, 1, { morale: 40, vt, armed: "coltello" }));
@@ -272,7 +272,7 @@ registerJob({
         data: { jobId: job.id, playerStarted: true }, intro: `${name} est là, avec des amis. Il te voit venir et pose sa bière.`,
       });
     }, { costsPhase: true, risk: vt === "passione" ? "violation" : "danger" }));
-    out.push(C(`job:${job.id}:parler`, `Parler d'abord à ${name}`, "Incarichi", () => {
+    out.push(C(`job:${job.id}:parler`, `Parler d'abord à ${name}`, "Missions", () => {
       const target = mkActor({ id: `x:${name}`, name, side: "enemy", vt, ai: "teppista", forza: 3, astuzia: 2, sangue: 3, resist: 70, armed: "" });
       const truth = job.data.twist === "struffoli"
         ? "Il travaille pour Struffoli : le frapper, c'est frapper un homme de la famille."
@@ -384,7 +384,7 @@ registerJob({
   actions: (gs, job) => {
     const out: Choice[] = [];
     if (job.stage === 0 && here(gs, job.district) && gs.phase >= 2) {
-      out.push(C(`job:${job.id}:guetter`, "Guetter dans l'ombre des vitrines", "Incarichi", () => {
+      out.push(C(`job:${job.id}:guetter`, "Guetter dans l'ombre des vitrines", "Missions", () => {
         const pc = chanceOf(gs, "astuzia", 5);
         const r = test(gs, "astuzia", pc);
         if (!r.ok) {
@@ -406,7 +406,7 @@ registerJob({
         }
       }, { costsPhase: true, chance: chanceOf(gs, "astuzia", 5) }));
     } else if (job.stage === 0 && here(gs, job.district)) {
-      out.push(C(`job:${job.id}:info`, "Interroger les commerçants sur les vols", "Incarichi", () => {
+      out.push(C(`job:${job.id}:info`, "Interroger les commerçants sur les vols", "Missions", () => {
         narr(gs, "Les commerçants parlent d'ombres, la nuit, vers deux heures. Il faudra revenir le soir.");
         job.data.informed = true;
       }, { costsPhase: true, hint: "le voleur agit la nuit" }));
@@ -445,7 +445,7 @@ registerJob({
   actions: (gs, job) => {
     const out: Choice[] = [];
     if (job.stage === 0 && here(gs, "porto") && gs.phase >= 2) {
-      out.push(C(`job:${job.id}:garder`, "Garder la cargaison au quai 9", "Incarichi", () => {
+      out.push(C(`job:${job.id}:garder`, "Garder la cargaison au quai 9", "Missions", () => {
         gs.flags.lastPlace = "banchina";
         if (!job.data.ambush) {
           narr(gs, "La nuit est longue, froide, et calme. À l'aube, les camions repartent. Limoncello hoche la tête : c'est tout ce que tu auras comme compliment.");
@@ -478,7 +478,7 @@ registerGoal({
   },
 });
 
-// ---------------------------------------------------------------- protéger une famille (Padre Raffaele)
+// ---------------------------------------------------------------- protéger une famille (le père Amaretto)
 
 registerJob({
   id: "proteggere",
@@ -487,7 +487,7 @@ registerJob({
   weight: (gs) => (gs.rep.onore >= -10 && !gs.flags.usuraioDone ? 3 : 0),
   create: (gs, job) => {
     job.title = "L'usurier de la Sanità";
-    job.brief = "Padre Raffaele te demande de protéger Nunzia et sa friterie : un usurier, Tonino 'o Strozzino, vient chaque soir réclamer des intérêts qu'elle ne peut pas payer. Le soir, à la Sanità.";
+    job.brief = "le père Amaretto te demande de protéger Crocchè et sa friterie : un usurier, Strozzapreti, vient chaque soir réclamer des intérêts qu'elle ne peut pas payer. Le soir, à la Sanità.";
     job.district = "sanita";
     job.deadline = gs.day + 6;
     job.reward = { money: 0, favore: 0, rispetto: 6 };
@@ -495,13 +495,13 @@ registerJob({
   actions: (gs, job) => {
     const out: Choice[] = [];
     if (job.stage === 0 && here(gs, "sanita") && gs.phase >= 2) {
-      out.push(C(`job:${job.id}:attendre`, "Attendre l'usurier devant la friterie de Nunzia", "Incarichi", () => {
-        const tonino = thug("Tonino 'o Strozzino", "m", 3, 3, { id: "x:Tonino", vt: "passione", morale: 60, armed: "coltello", resist: 65, ai: "teppista" });
+      out.push(C(`job:${job.id}:attendre`, "Attendre l'usurier devant la friterie de Crocchè", "Missions", () => {
+        const tonino = thug("Strozzapreti", "m", 3, 3, { id: "x:Tonino", vt: "passione", morale: 60, armed: "coltello", resist: 65, ai: "teppista" });
         const sidekick = thug(genName(gs, "m"), "m", 3, 1, { vt: "passione", morale: 45 });
         startScene(gs, {
-          kind: "talk", title: "Tonino 'o Strozzino", place: streetPlace(gs, "sanita"), actors: [tonino, sidekick], goal: "job_usuraio",
+          kind: "talk", title: "Strozzapreti", place: streetPlace(gs, "sanita"), actors: [tonino, sidekick], goal: "job_usuraio",
           data: { jobId: job.id, guards: true, truthHint: "Il a peur de quelqu'un au-dessus de lui : il prononce le nom de Struffoli en tremblant." }, tension: 45,
-          intro: "Tonino arrive à vingt heures, en mocassins blancs, un cure-dent aux lèvres. « Tiens. La friteuse a un garde du corps, maintenant ? »",
+          intro: "Strozzapreti arrive à vingt heures, en mocassins blancs, un cure-dent aux lèvres. « Tiens. La friteuse a un garde du corps, maintenant ? »",
         });
       }, { costsPhase: true }));
     }
@@ -519,25 +519,25 @@ registerGoal({
       C("sc:g:nom", "Lui demander pour qui il travaille", "Mission", () => {
         const pc = chanceOf(gs, "carisma", 15);
         if (test(gs, "carisma", pc).ok || s.data.listened) {
-          say(gs, "Tonino", "« Pour qui ? Tu ne sais pas qui tient la Sanità ? Struffoli prend sa part sur chaque lira — chaque euro, pardon. »");
+          say(gs, "Strozzapreti", "« Pour qui ? Tu ne sais pas qui tient la Sanità ? Struffoli prend sa part sur chaque lira — chaque euro, pardon. »");
           gs.secrets.struffoli_sanita.known = true;
           log(gs, "sys", "Struffoli fait racketter les pauvres de la Sanità. Giorno ne l'a pas autorisé.");
-        } else say(gs, "Tonino", "« Ça ne te regarde pas. »");
+        } else say(gs, "Strozzapreti", "« Ça ne te regarde pas. »");
         s.data.patience = Number(s.data.patience) - 1;
       }, { chance: chanceOf(gs, "carisma", 15) }),
-      C("sc:g:racheter", "Racheter la dette de Nunzia (1 500 €)", "Mission", () => {
-        addMoney(gs, -1500, "la dette de Nunzia");
-        say(gs, "Tonino", "« Eh bien. La sainte famille a trouvé son saint. »");
+      C("sc:g:racheter", "Racheter la dette de Crocchè (1 500 €)", "Mission", () => {
+        addMoney(gs, -1500, "la dette de Crocchè");
+        say(gs, "Strozzapreti", "« Eh bien. La sainte famille a trouvé son saint. »");
         s.over = true;
         s.outcome = "accordo";
         finishUsuraio(gs, job, true);
-      }, { disabled: gs.player.money < 1500 ? "pas assez d'argent" : undefined, hint: "sans violence ; Nunzia est libre" }),
+      }, { disabled: gs.player.money < 1500 ? "pas assez d'argent" : undefined, hint: "sans violence ; Crocchè est libre" }),
     ];
   },
   onWin: (gs, s) => {
     const job = jobOf(gs, s);
     if (!job) return;
-    say(gs, "Tonino", "« D'accord, d'accord. Je ne reviendrai plus. Mais ce n'est pas moi que tu devrais craindre. »");
+    say(gs, "Strozzapreti", "« D'accord, d'accord. Je ne reviendrai plus. Mais ce n'est pas moi que tu devrais craindre. »");
     finishUsuraio(gs, job, false);
   },
   onEnd: (gs, s) => {
@@ -546,7 +546,7 @@ registerGoal({
     if (s.kind === "fight") {
       const t = s.actors.find((a) => a.id === "x:Tonino");
       if (s.outcome === "vittoria" && t && (t.ferite >= 1 || t.surrendered)) finishUsuraio(gs, job, false);
-      else if (s.outcome !== "vittoria") failJob(gs, job, "Tonino reviendra demain.");
+      else if (s.outcome !== "vittoria") failJob(gs, job, "Strozzapreti reviendra demain.");
     }
   },
 });
@@ -554,8 +554,8 @@ registerGoal({
 function finishUsuraio(gs: GameState, job: Job, paid: boolean): void {
   if (job.status !== "attiva") return;
   gs.flags.usuraioDone = true;
-  completeJob(gs, job, 1, "Nunzia pleure, et t'embrasse les mains.");
-  commitDeed(gs, { kind: "protezione", text: "protégé la friterie de Nunzia contre un usurier", district: "sanita", witnesses: ["raffaele", "c:sanita", "b:friggitoria_nunzia"], public: true, rep: { onore: paid ? 8 : 5, rispetto: 4 } });
+  completeJob(gs, job, 1, "Crocchè pleure, et t'embrasse les mains.");
+  commitDeed(gs, { kind: "protezione", text: "protégé la friterie de Crocchè contre un usurier", district: "sanita", witnesses: ["raffaele", "c:sanita", "b:friggitoria_nunzia"], public: true, rep: { onore: paid ? 8 : 5, rispetto: 4 } });
   relNpc(gs, "raffaele", 25);
   relFaction(gs, "struffoli", -10);
   gs.businesses.friggitoria_nunzia.sentiment = 60;
@@ -570,7 +570,7 @@ registerJob({
   weight: (gs) => (gs.rep.favore >= 40 && !gs.flags.eliminareDone ? 2 : 0),
   create: (gs, job) => {
     job.title = "Un nom sur une carte";
-    job.brief = "Nduja te tend une carte à jouer : un nom, Rosario Sartù, un ancien de Diavolo qui aurait vendu des noms à la police. Il se cache aux Fontanelle, la nuit. Ordre du Don.";
+    job.brief = "Nduja te tend une carte à jouer : un nom, Sartù, un ancien de Diavolo qui aurait vendu des noms à la police. Il se cache aux Fontanelle, la nuit. Ordre du Boss.";
     job.district = "sanita";
     job.deadline = gs.day + 5;
     job.reward = { money: 3000, favore: 12, rispetto: 8 };
@@ -578,13 +578,13 @@ registerJob({
   actions: (gs, job) => {
     const out: Choice[] = [];
     if (job.stage === 0 && here(gs, "sanita") && gs.phase >= 2) {
-      out.push(C(`job:${job.id}:fontanelle`, "Descendre aux Fontanelle", "Incarichi", () => {
+      out.push(C(`job:${job.id}:fontanelle`, "Descendre aux Fontanelle", "Missions", () => {
         gs.flags.lastPlace = "fontanelle";
-        const r = mkActor({ id: "x:Rosario", name: "Rosario Sartù", side: "enemy", ai: "teppista", vt: "criminale", forza: 2, astuzia: 3, sangue: 2, morale: 40, resist: 999 });
+        const r = mkActor({ id: "x:Sartù", name: "Sartù", side: "enemy", ai: "teppista", vt: "criminale", forza: 2, astuzia: 3, sangue: 2, morale: 40, resist: 999 });
         startScene(gs, {
-          kind: "talk", title: "Rosario Sartù", place: placeFor(gs, "fontanelle"), actors: [r], goal: "job_eliminare",
+          kind: "talk", title: "Sartù", place: placeFor(gs, "fontanelle"), actors: [r], goal: "job_eliminare",
           data: { jobId: job.id, ordered: true, noPersuade: true, truthHint: "Il ne ment pas : quelqu'un l'a piégé." }, tension: 50,
-          intro: "Entre les crânes alignés, un vieil homme tremble, une bougie à la main. « Je n'ai donné personne. Je le jure sur la Madone. C'est le Professore qui a mis mon nom sur cette carte. »",
+          intro: "Entre les crânes alignés, un vieil homme tremble, une bougie à la main. « Je n'ai donné personne. Je le jure sur la Madone. C'est le Professeur qui a mis mon nom sur cette carte. »",
         });
       }, { costsPhase: true, risk: "mortel" }));
     }
@@ -600,30 +600,30 @@ registerGoal({
     if (!job || job.status !== "attiva") return [];
     return [
       C("sc:g:executer", "Exécuter l'ordre", "Mission", () => {
-        const r = s.actors.find((a) => a.id === "x:Rosario");
+        const r = s.actors.find((a) => a.id === "x:Sartù");
         if (r) {
           r.ferite = 4;
           r.killedBy = "player";
         }
-        commitDeed(gs, { kind: "omicidio", text: "exécuté Rosario Sartù sur ordre du Don", district: "sanita", victimType: "passione", ordered: true, witnesses: [], evidence: 0, rep: { onore: -2, paura: 5 } });
+        commitDeed(gs, { kind: "omicidio", text: "exécuté Sartù sur ordre du Boss", district: "sanita", victimType: "passione", ordered: true, witnesses: [], evidence: 0, rep: { onore: -2, paura: 5 } });
         s.data.noDeeds = true;
         gs.flags.eliminareDone = true;
         completeJob(gs, job, 1, "Nduja range la carte. « Propre. »");
         relFaction(gs, "squadra", 15);
         s.over = true;
         s.outcome = "accordo";
-      }, { risk: "mortel", hint: "l'ordre vient du Don" }),
+      }, { risk: "mortel", hint: "l'ordre vient du Boss" }),
       C("sc:g:fuir", "Le laisser fuir et dire que c'est fait", "Mission", () => {
         gs.flags.rosarioSpared = true;
         gs.flags.eliminareDone = true;
         completeJob(gs, job, 0.7, "Nduja te regarde longtemps. Il prend l'argent.");
-        commitDeed(gs, { kind: "tradimento", text: "désobéi à un ordre du Don et laissé fuir un condamné", district: "sanita", rule: "fedelta", severity: 4, witnesses: ["x:Rosario Sartù|sanita"], evidence: 0, rep: { onore: 6 } });
+        commitDeed(gs, { kind: "tradimento", text: "désobéi à un ordre du Boss et laissé fuir un condamné", district: "sanita", rule: "fedelta", severity: 4, witnesses: ["x:Sartù|sanita"], evidence: 0, rep: { onore: 6 } });
         gs.flags.pastieraHint = true;
         s.over = true;
         s.outcome = "accordo";
       }, { risk: "violation", hint: "l'honneur ; s'il est retrouvé vivant, c'est toi qu'on jugera" }),
-      C("sc:g:preuve", "Lui demander des preuves contre le Professore", "Mission", () => {
-        narr(gs, "Rosario te parle d'une réunion à Castel Sant'Elmo, de capi qui se taisent, d'un Égyptien du port qui cherche « quelque chose qui fait des Stands ».");
+      C("sc:g:preuve", "Lui demander des preuves contre le Professeur", "Mission", () => {
+        narr(gs, "Sartù te parle d'une réunion à Castel Sant'Elmo, de capi qui se taisent, d'un Égyptien du port qui cherche « quelque chose qui fait des Stands ».");
         gs.flags.pastieraHint = true;
         gs.secrets.pastiera_complotto.known = true;
         s.data.patience = Number(s.data.patience) - 1;

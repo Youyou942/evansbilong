@@ -5,22 +5,22 @@ const N = null;
 export const NPCS: NpcDef[] = [
   // ------------------------------------------------------------ le sommet de Passione (canon)
   {
-    id: "giorno", name: "Giorno Giovanna", short: "Giorno", sex: "m", role: "il Don",
+    id: "giorno", name: "Giorno Giovanna", short: "Giorno", sex: "m", role: "le Boss",
     faction: "vertice", passione: true, civilian: false, schedule: [N, N, N, N], talk: 0,
     standUser: true, stand: "gold_experience_requiem", forza: 3, astuzia: 5, carisma: 5, sangue: 5,
     desc: "Seize ans. Des yeux calmes qui ne cillent pas, une coccinelle d'or sur le col. Il a pris Passione à Diavolo et il en a chassé la drogue. On ne le voit presque jamais.",
     contacts: [], ai: "giorno", canon: true,
   },
   {
-    id: "mista", name: "Guido Mista", short: "Mista", sex: "m", role: "bras droit du Don",
+    id: "mista", name: "Guido Mista", short: "Mista", sex: "m", role: "bras droit du Boss",
     faction: "vertice", passione: true, civilian: false, schedule: [N, N, N, N], talk: 0.3,
     standUser: true, stand: "sex_pistols", forza: 3, astuzia: 3, carisma: 4, sangue: 4,
     desc: "Un bonnet, un revolver, un sourire franc. Il compte ses balles et n'en garde jamais quatre. Il parle avec chaleur et tire sans hésiter.",
     contacts: ["giorno"], ai: "mista", armed: "pistola", canon: true,
-    greet: ["« Ehi ! Assieds-toi. Pas à cette chaise-là, c'est la quatrième. »"],
+    greet: ["« Hé ! Assieds-toi. Pas à cette chaise-là, c'est la quatrième. »"],
   },
   {
-    id: "fugo", name: "Pannacotta Fugo", short: "Fugo", sex: "m", role: "l'épée du Don",
+    id: "fugo", name: "Pannacotta Fugo", short: "Fugo", sex: "m", role: "l'épée du Boss",
     faction: "vertice", passione: true, civilian: false, schedule: [N, N, N, N], talk: 0.1,
     standUser: true, stand: "purple_haze", forza: 4, astuzia: 5, carisma: 3, sangue: 2,
     desc: "Dix-sept ans, un costume troué de motifs, une politesse de professeur. Il vous vouvoie. Il raisonne à voix haute. Quand il se met à compter, il vaut mieux être loin.",
@@ -35,7 +35,7 @@ export const NPCS: NpcDef[] = [
     contacts: ["fugo"], ai: "sheila", canon: true,
   },
   {
-    id: "murolo", name: "Cannolo Murolo", short: "Murolo", sex: "m", role: "les yeux du Don",
+    id: "murolo", name: "Cannolo Murolo", short: "Murolo", sex: "m", role: "les yeux du Boss",
     faction: "vertice", passione: true, civilian: false, schedule: [N, N, N, N], talk: 0.2,
     standUser: true, stand: "watchtower", forza: 2, astuzia: 5, carisma: 3, sangue: 4,
     desc: "Un homme poli qui bat des cartes sans les regarder. Là où il passe, on retrouve des cartes à jouer dans les endroits les plus étranges.",
@@ -43,7 +43,7 @@ export const NPCS: NpcDef[] = [
     greet: ["Il coupe le paquet d'une main. « Une carte ? Non ? Dommage. »"],
   },
   {
-    id: "polnareff", name: "Jean-Pierre Polnareff", short: "Polnareff", sex: "m", role: "conseiller du Don",
+    id: "polnareff", name: "Jean-Pierre Polnareff", short: "Polnareff", sex: "m", role: "conseiller du Boss",
     faction: "vertice", passione: true, civilian: false, schedule: [N, N, N, N], talk: 0,
     standUser: true, stand: "mr_president", forza: 1, astuzia: 4, carisma: 4, sangue: 5,
     desc: "Un esprit qui vit dans le corps d'une tortue, dans une chambre cachée dans la carapace. Il a combattu DIO en Égypte. Il sait d'où viennent les Flèches.",
@@ -51,23 +51,23 @@ export const NPCS: NpcDef[] = [
   },
   // ------------------------------------------------------------ les capi de Naples
   {
-    id: "baba", name: "Ottavio Babà", short: "Babà", sex: "m", role: "capo des Quartieri Spagnoli",
+    id: "baba", name: "Babà", short: "Babà", sex: "m", role: "capo des Quartieri Spagnoli",
     faction: "baba", passione: true, civilian: false, schedule: ["quartieri", "quartieri", "toledo", "quartieri"],
     place: "trattoria_baba", talk: 0.55, standUser: false, forza: 2, astuzia: 3, carisma: 4, sangue: 1,
-    desc: "Gros, jovial, une serviette toujours nouée au cou. Il t'appelle « figlio mio » et compte chaque centime. Il a peur de Giorno, et il a peur de manquer d'argent.",
+    desc: "Gros, jovial, une serviette toujours nouée au cou. Il t'appelle « mon garçon » et compte chaque centime. Il a peur de Giorno, et il a peur de manquer d'argent.",
     contacts: ["nicola", "ciro", "peppe", "limoncello"], ai: "capo", armed: "pistola",
-    greet: ["« Figlio mio ! Assieds-toi, mange quelque chose. »", "Il s'essuie la bouche. « Alors, tu m'apportes de bonnes nouvelles ? »"],
+    greet: ["« Mon garçon ! Assieds-toi, mange quelque chose. »", "Il s'essuie la bouche. « Alors, tu m'apportes de bonnes nouvelles ? »"],
   },
   {
-    id: "nicola", name: "Nicola Babà", short: "Nicola", sex: "m", role: "neveu de Babà, soldat",
+    id: "nicola", name: "Rhum", short: "Rhum", sex: "m", role: "neveu de Babà, soldat",
     faction: "baba", passione: true, civilian: false, schedule: ["quartieri", "forcella", "chiaia", "porto"],
     talk: 0.5, standUser: false, forza: 3, astuzia: 3, carisma: 2, sangue: 2,
-    desc: "Le neveu de Babà. Une chaîne en or, un scooter neuf, un sourire de quelqu'un qui n'a jamais été puni. Il veut la place de caposquadra.",
+    desc: "Le neveu de Babà. Une chaîne en or, un scooter neuf, un sourire de quelqu'un qui n'a jamais été puni. Il veut la place de chef d'équipe.",
     contacts: ["baba", "gigi", "granita"], ai: "teppista", armed: "coltello",
     greet: ["« Tiens, la nouvelle recrue. Mon oncle t'aime bien. Ça passera. »"],
   },
   {
-    id: "limoncello", name: "Regina Limoncello", short: "Limoncello", sex: "f", role: "capo du Porto",
+    id: "limoncello", name: "Limoncello", short: "Limoncello", sex: "f", role: "capo du Porto",
     faction: "limoncello", passione: true, civilian: false, schedule: ["porto", "porto", "porto", "porto"],
     place: "magazzino7", talk: 0.3, standUser: true, stand: "smoke_on_the_water", forza: 3, astuzia: 4, carisma: 4, sangue: 4,
     desc: "Cinquante ans, des mains de docker, un rire bref. Elle fait passer tout ce qui se passe, sauf la drogue. Elle respecte ceux qui tiennent parole.",
@@ -75,7 +75,7 @@ export const NPCS: NpcDef[] = [
     greet: ["Elle ne lève pas les yeux de son registre. « Tu as cinq minutes. »"],
   },
   {
-    id: "struffoli", name: "Carmine Struffoli", short: "Struffoli", sex: "m", role: "capo de Forcella et de la Sanità",
+    id: "struffoli", name: "Struffoli", short: "Struffoli", sex: "m", role: "capo de Forcella et de la Sanità",
     faction: "struffoli", passione: true, civilian: false, schedule: ["forcella", "sanita", "forcella", "forcella"],
     place: "magazzini", talk: 0.4, standUser: true, stand: "iron_man", forza: 5, astuzia: 2, carisma: 3, sangue: 3,
     desc: "Une armoire à glace aux phalanges couvertes de cicatrices. Fidèle à Giorno jusqu'à l'os. Brutal avec les faibles, respectueux avec les forts.",
@@ -83,31 +83,31 @@ export const NPCS: NpcDef[] = [
     greet: ["Il fait craquer ses doigts. « Qu'est-ce que tu veux, toi ? »"],
   },
   {
-    id: "pastiera", name: "Arturo Pastiera", short: "le Professore", sex: "m", role: "capo de Chiaia et du Vomero",
+    id: "pastiera", name: "Pastiera", short: "le Professeur", sex: "m", role: "capo de Chiaia et du Vomero",
     faction: "pastiera", passione: true, civilian: false, schedule: ["vomero", "chiaia", "chiaia", "chiaia"],
     place: "villa_pastiera", talk: 0.2, standUser: true, stand: "paranoid", forza: 2, astuzia: 5, carisma: 5, sangue: 4,
     desc: "Lunettes d'écaille, cravate de soie, citations latines. Ancien professeur de lettres. Il joue aux échecs avec les gens. On dit qu'il n'a jamais accepté qu'un gamin de seize ans commande Passione.",
     contacts: ["mahmoud", "calamaro", "esposito"], ai: "capo",
     greet: ["« Ah. Asseyez-vous. Vous lisez ? Non ? C'est dommage, on comprend mieux les hommes. »"],
   },
-  // ------------------------------------------------------------ la nouvelle Squadra Esecuzioni
+  // ------------------------------------------------------------ la nouvelle équipe d'assassins Esecuzioni
   {
-    id: "nduja", name: "Nduja", short: "Nduja", sex: "m", role: "chef de la Squadra Esecuzioni",
+    id: "nduja", name: "Nduja", short: "Nduja", sex: "m", role: "chef de l'équipe d'assassins",
     faction: "squadra", passione: true, civilian: false, schedule: ["toledo", N, "chiaia", N],
     talk: 0.2, standUser: true, stand: "ring_of_fire", forza: 4, astuzia: 3, carisma: 3, sangue: 5,
-    desc: "Un Calabrais au visage brûlé, qui parle peu et sent l'essence. Il a reformé la Squadra pour Giorno. Il méprise les capi, qu'il trouve gras.",
+    desc: "Un Calabrais au visage brûlé, qui parle peu et sent l'essence. Il a reformé l'équipe d'assassins pour Giorno. Il méprise les capi, qu'il trouve gras.",
     contacts: ["calamaro", "granita", "struffoli"], ai: "sicario", armed: "pistola",
     greet: ["Il allume une cigarette sans briquet. « Parle. »"],
   },
   {
-    id: "calamaro", name: "Calamaro", short: "Calamaro", sex: "m", role: "exécuteur de la Squadra",
+    id: "calamaro", name: "Calamaro", short: "Calamaro", sex: "m", role: "exécuteur de l'équipe d'assassins",
     faction: "squadra", passione: true, civilian: false, schedule: [N, "spaccanapoli", N, "porto"],
     talk: 0.25, standUser: true, stand: "paint_it_black", forza: 3, astuzia: 4, carisma: 2, sangue: 4,
     desc: "Maigre, des doigts tachés d'encre noire, un rire qui ne monte jamais aux yeux. Là où il passe, la lumière s'éteint.",
     contacts: ["nduja", "granita", "pastiera"], ai: "sicario", armed: "coltello",
   },
   {
-    id: "granita", name: "Granita", short: "Granita", sex: "f", role: "exécutrice de la Squadra",
+    id: "granita", name: "Granita", short: "Granita", sex: "f", role: "exécutrice de l'équipe d'assassins",
     faction: "squadra", passione: true, civilian: false, schedule: ["vomero", N, "chiaia", N],
     talk: 0.3, standUser: true, stand: "tainted_love", forza: 2, astuzia: 4, carisma: 4, sangue: 4,
     desc: "Élégante, des gants de dentelle qu'elle n'enlève que pour tuer. Son toucher empoisonne lentement. Elle seule a l'antidote.",
@@ -116,7 +116,7 @@ export const NPCS: NpcDef[] = [
   },
   // ------------------------------------------------------------ la police
   {
-    id: "esposito", name: "Antonio Esposito", short: "le commissaire Esposito", sex: "m", role: "commissaire de police",
+    id: "esposito", name: "Carbonara", short: "le commissaire Carbonara", sex: "m", role: "commissaire de police",
     faction: "polizia", passione: false, civilian: false, schedule: ["toledo", "toledo", "chiaia", N],
     place: "commissariato", talk: 0.5, standUser: false, forza: 2, astuzia: 3, carisma: 3, sangue: 2,
     desc: "Moustache, imperméable, dettes de jeu au Club Riviera. Il ferme les yeux contre une enveloppe, et il les rouvre si on oublie de payer.",
@@ -124,7 +124,7 @@ export const NPCS: NpcDef[] = [
     greet: ["« Tiens. Tu viens te rendre ou tu viens payer ? »"],
   },
   {
-    id: "cimmino", name: "Laura Cimmino", short: "l'ispettrice Cimmino", sex: "f", role: "ispettrice de police",
+    id: "cimmino", name: "Burrata", short: "l'inspectrice Burrata", sex: "f", role: "inspectrice de police",
     faction: "polizia", passione: false, civilian: false, schedule: ["toledo", "spaccanapoli", "forcella", N],
     place: "commissariato", talk: 0.2, standUser: false, forza: 3, astuzia: 4, carisma: 3, sangue: 5,
     desc: "Trente ans, des yeux qui ne lâchent rien. Elle a vu son père, policier, se faire acheter. Elle, on ne l'achète pas.",
@@ -133,15 +133,15 @@ export const NPCS: NpcDef[] = [
   },
   // ------------------------------------------------------------ les gens du quartier
   {
-    id: "concetta", name: "Donna Concetta", short: "Donna Concetta", sex: "f", role: "pizzaiola des Quartieri",
+    id: "concetta", name: "Margherita", short: "Margherita", sex: "f", role: "pizzaiola des Quartieri",
     faction: "civili", passione: false, civilian: true, schedule: ["quartieri", "quartieri", "quartieri", N],
     talk: 0.7, standUser: false, forza: 1, astuzia: 3, carisma: 4, sangue: 3,
     desc: "Soixante-dix ans, des avant-bras de boulangère, une voix qui porte jusqu'au Vomero. Elle a connu ta grand-mère, et elle le dit.",
     contacts: ["peppe", "raffaele", "assunta", "baba"], bribe: 300, ai: "civile",
-    greet: ["« Eh, guarda chi c'è ! Tu as mangé ? Tu n'as pas mangé. Assieds-toi. »"],
+    greet: ["« Eh, regardez qui voilà ! Tu as mangé ? Tu n'as pas mangé. Assieds-toi. »"],
   },
   {
-    id: "peppe", name: "Zi' Peppe", short: "Zi' Peppe", sex: "m", role: "prêteur sur gages",
+    id: "peppe", name: "Tarallo", short: "Tarallo", sex: "m", role: "prêteur sur gages",
     faction: "civili", passione: false, civilian: true, schedule: ["quartieri", "quartieri", N, N],
     place: "pegni_peppe", talk: 0.3, standUser: false, forza: 1, astuzia: 4, carisma: 2, sangue: 4,
     desc: "Le vieux prêteur sur gages. Il se souvient de chaque objet qu'on lui a laissé, et de chaque secret qu'on lui a vendu. Les secrets, il les revend.",
@@ -149,7 +149,7 @@ export const NPCS: NpcDef[] = [
     greet: ["Il ne lève pas les yeux de sa loupe. « Tu vends ou tu achètes ? »"],
   },
   {
-    id: "raffaele", name: "Padre Raffaele", short: "Padre Raffaele", sex: "m", role: "curé de la Sanità",
+    id: "raffaele", name: "le père Amaretto", short: "le père Amaretto", sex: "m", role: "curé de la Sanità",
     faction: "civili", passione: false, civilian: true, schedule: ["sanita", "sanita", "sanita", N],
     place: "chiesa_raffaele", talk: 0.25, standUser: false, forza: 2, astuzia: 3, carisma: 4, sangue: 5,
     desc: "Un prêtre en baskets qui nourrit les gamins du rione et dénonce la drogue en chaire. Il n'a peur de personne, ce qui inquiète tout le monde.",
@@ -157,7 +157,7 @@ export const NPCS: NpcDef[] = [
     greet: ["« Que Dieu te garde. Il a du travail, avec les gens comme toi. »"],
   },
   {
-    id: "vinicio", name: "Vinicio Scognamiglio", short: "le dottor Vinicio", sex: "m", role: "médecin sans questions",
+    id: "vinicio", name: "Grappa", short: "le docteur Grappa", sex: "m", role: "médecin sans questions",
     faction: "civili", passione: false, civilian: true, schedule: ["sanita", "sanita", "sanita", "sanita"],
     place: "studio_vinicio", talk: 0.12, standUser: false, forza: 1, astuzia: 3, carisma: 2, sangue: 4,
     desc: "Radié de l'ordre en 1994. Des mains sûres, une haleine de grappa, un silence qui se paie.",
@@ -165,7 +165,7 @@ export const NPCS: NpcDef[] = [
     greet: ["« Où est-ce que ça saigne ? »"],
   },
   {
-    id: "ciro", name: "Ciro Amitrano", short: "Ciro le barista", sex: "m", role: "barista du Caffè del Corso",
+    id: "ciro", name: "Ristretto", short: "Ristretto le barman", sex: "m", role: "barman du Café du Corso",
     faction: "civili", passione: false, civilian: true, schedule: ["toledo", "toledo", "toledo", N],
     place: "caffe_corso", talk: 0.8, standUser: false, forza: 1, astuzia: 3, carisma: 3, sangue: 2,
     desc: "Il fait le meilleur café de Toledo et il répète tout ce qu'il entend, à tout le monde, y compris à la police.",
@@ -173,15 +173,15 @@ export const NPCS: NpcDef[] = [
     greet: ["« Un caffè ? Ristretto, comme toujours. Tu as entendu la nouvelle ? »"],
   },
   {
-    id: "assunta", name: "Donna Assunta", short: "Donna Assunta", sex: "f", role: "concierge de Spaccanapoli",
+    id: "assunta", name: "Madame Nocciola", short: "Madame Nocciola", sex: "f", role: "concierge de Spaccanapoli",
     faction: "civili", passione: false, civilian: true, schedule: ["spaccanapoli", "spaccanapoli", "spaccanapoli", N],
     talk: 0.9, standUser: false, forza: 1, astuzia: 2, carisma: 3, sangue: 2,
-    desc: "La portinaia du palazzo le plus bavard de la vieille ville. Une chaise devant la porte, un éventail, et des yeux partout.",
+    desc: "La concierge de l'immeuble le plus bavard de la vieille ville. Une chaise devant la porte, un éventail, et des yeux partout.",
     contacts: ["concetta", "ciro", "raffaele", "gigi"], bribe: 150, ai: "civile",
     greet: ["« Ah, c'est toi. On parle de toi, tu sais. On parle beaucoup. »"],
   },
   {
-    id: "gigi", name: "Gigi 'o Tassista", short: "Gigi le taxi", sex: "m", role: "chauffeur de taxi",
+    id: "gigi", name: "Rigatoni", short: "Rigatoni le taxi", sex: "m", role: "chauffeur de taxi",
     faction: "civili", passione: false, civilian: true, schedule: ["toledo", "porto", "chiaia", "quartieri"],
     talk: 0.7, standUser: false, forza: 2, astuzia: 3, carisma: 3, sangue: 3,
     desc: "Il conduit une Fiat blanche cabossée dans toute la ville. Il transporte des gens, des colis, et des nouvelles.",
@@ -189,7 +189,7 @@ export const NPCS: NpcDef[] = [
     greet: ["« Monte, monte ! Où on va ? Tu as su pour le neveu de Babà ? »"],
   },
   {
-    id: "mahmoud", name: "Mahmoud El-Masri", short: "Mahmoud", sex: "m", role: "antiquaire et contrebandier",
+    id: "mahmoud", name: "Koshari", short: "Koshari", sex: "m", role: "antiquaire et contrebandier",
     faction: "civili", passione: false, civilian: false, schedule: ["porto", "porto", "porto", N],
     place: "bottega_mahmoud", talk: 0.4, standUser: false, forza: 2, astuzia: 4, carisma: 4, sangue: 3,
     desc: "Un Égyptien élégant, une bague de scarabée, un italien parfait. Il vend des antiquités et transporte ce que Limoncello lui demande. Il en sait plus qu'il ne dit sur ce qu'on a sorti du sable en 1986.",
@@ -214,7 +214,7 @@ export const NPCS: NpcDef[] = [
     greet: ["Il se cache derrière son livre. « Le livre a dit que tu viendrais. Il a dit… il a dit d'autres choses aussi. »"],
   },
   {
-    id: "aicha", name: "Aïcha Saïd", short: "la docteure Saïd", sex: "f", role: "chercheuse de la Fondation Speedwagon",
+    id: "aicha", name: "Kalthoum", short: "la docteure Kalthoum", sex: "f", role: "chercheuse de la Fondation Speedwagon",
     faction: "spw", passione: false, civilian: true, schedule: ["cairo", "cairo", "cairo", N],
     place: "spw_cairo", talk: 0.2, standUser: false, forza: 2, astuzia: 4, carisma: 4, sangue: 4,
     desc: "Une archéologue de la Fondation Speedwagon, chargée de retrouver et de sceller les Flèches. Elle sait exactement ce que tu es.",
@@ -222,7 +222,7 @@ export const NPCS: NpcDef[] = [
     greet: ["« Vous êtes italien, vous avez un Stand, et vous êtes au Caire. Je crois que nous cherchons la même chose. »"],
   },
   {
-    id: "hassan", name: "Hassan", short: "Hassan", sex: "m", role: "gardien du chantier",
+    id: "hassan", name: "Mounir", short: "Mounir", sex: "m", role: "gardien du chantier",
     faction: "egitto", passione: false, civilian: true, schedule: ["luxor", "luxor", "luxor", "luxor"],
     talk: 0.5, standUser: false, forza: 3, astuzia: 2, carisma: 2, sangue: 3,
     desc: "Le vieux gardien du chantier de 1986. Il était là quand un jeune Italien aux cheveux roses a sorti des flèches du sable.",

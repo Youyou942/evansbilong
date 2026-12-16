@@ -1,6 +1,6 @@
 import type { GameState, LogEntry, Phase, Sex } from "./types.ts";
 
-export const PHASES = ["Mattina", "Pomeriggio", "Sera", "Notte"] as const;
+export const PHASES = ["Matin", "Après-midi", "Soir", "Nuit"] as const;
 export const PHASES_FR = ["le matin", "l'après-midi", "le soir", "la nuit"] as const;
 const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];

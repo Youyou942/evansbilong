@@ -2,7 +2,7 @@
 
 import { BUSINESS } from "../content/businesses.ts";
 import { DISTRICT, NAPLES } from "../content/districts.ts";
-import { FIRST_F, FIRST_M, GEN_BIOS, GEN_TRAITS, RECRUITS, SURNAMES } from "../content/recruits.ts";
+import { GEN_BIOS, GEN_TRAITS, RECRUITS, SURNAMES } from "../content/recruits.ts";
 import { TASK } from "../content/backgrounds.ts";
 import { commitDeed, learn } from "./deeds.ts";
 import { addMoney, addRep } from "./rep.ts";
@@ -37,8 +37,10 @@ export function refreshCandidates(gs: GameState): void {
 
 export function generateCandidate(gs: GameState, district?: DistrictId): Candidate {
   const sex = chance(gs, 0.35) ? "f" : "m";
-  const first = pick(gs, sex === "f" ? FIRST_F : FIRST_M);
-  const name = `${first} ${pick(gs, SURNAMES)}`;
+  // Un nom que personne d'autre ne porte déjà dans la bande ou parmi les candidats.
+  const taken = new Set([...Object.values(gs.members).map((m) => m.name), ...gs.candidates.map((c) => c.name)]);
+  const free = SURNAMES.filter((n) => !taken.has(n));
+  const name = pick(gs, free.length ? free : SURNAMES);
   const t1 = pick(gs, GEN_TRAITS);
   const traits = chance(gs, 0.5) ? [t1] : [...new Set([t1, pick(gs, GEN_TRAITS)])];
   const stats = [randInt(gs, 1, 4), randInt(gs, 1, 4), randInt(gs, 1, 3)];
@@ -248,7 +250,7 @@ function taskSorvegliare(gs: GameState, m: Member, f: FactionId): void {
     return;
   }
   if (f === "squadra" && gs.flags.squadraContract) {
-    report(gs, `${m.name} a vu la Squadra préparer quelque chose. Contre toi.`);
+    report(gs, `${m.name} a vu l'équipe d'assassins préparer quelque chose. Contre toi.`);
     gs.flags.squadraSpotted = true;
     return;
   }
@@ -256,12 +258,12 @@ function taskSorvegliare(gs: GameState, m: Member, f: FactionId): void {
 }
 
 export const SECRET_TEXT: Record<string, string> = {
-  baba_droga: "Babà fait passer de la drogue par le port, en cachette du Don",
-  nicola_spaccio: "Nicola, le neveu de Babà, vend de la cocaïne dans les boîtes de Chiaia",
+  baba_droga: "Babà fait passer de la drogue par le port, en cachette du Boss",
+  nicola_spaccio: "Rhum, le neveu de Babà, vend de la cocaïne dans les boîtes de Chiaia",
   limoncello_conti: "Limoncello sous-déclare ses cargaisons et garde une partie du tribut",
   struffoli_sanita: "Struffoli fait payer les familles pauvres de la Sanità jusqu'à les ruiner",
-  pastiera_complotto: "le Professore réunit des hommes et cherche une Flèche pour renverser Giorno",
-  esposito_debiti: "le commissaire Esposito doit 40 000 € au Club Riviera du Professore",
+  pastiera_complotto: "le Professeur réunit des hommes et cherche une Flèche pour renverser Giorno",
+  esposito_debiti: "le commissaire Carbonara doit 40 000 € au Club Riviera du Professeur",
 };
 
 function taskContrabbando(gs: GameState, m: Member): void {

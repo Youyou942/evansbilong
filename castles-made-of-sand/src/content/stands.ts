@@ -12,9 +12,9 @@ export const STANDS: StandDef[] = [
     playable: true,
     abilities: [
       { id: "raffica", name: "Rafale", cost: 1, desc: "Une volée de coups sur un adversaire au contact : deux attaques au lieu d'une." },
-      { id: "suolo", name: "Senza attrito : le sol", cost: 2, desc: "Le sol devient glissant pour deux échanges. Ceux qui bougent ou frappent au contact risquent de tomber, alliés compris." },
-      { id: "presa", name: "Senza attrito : la prise", cost: 1, desc: "L'arme glisse des mains de son porteur. Hors combat : une serrure, une porte, une poche s'ouvrent sans bruit." },
-      { id: "scivolata", name: "Scivolata", cost: 1, desc: "Tu glisses d'un coup : au contact ou hors de portée, et tu esquives le prochain coup." },
+      { id: "suolo", name: "Sans friction : le sol", cost: 2, desc: "Le sol devient glissant pour deux échanges. Ceux qui bougent ou frappent au contact risquent de tomber, alliés compris." },
+      { id: "presa", name: "Sans friction : la prise", cost: 1, desc: "L'arme glisse des mains de son porteur. Hors combat : une serrure, une porte, une poche s'ouvrent sans bruit." },
+      { id: "scivolata", name: "Glissade", cost: 1, desc: "Tu glisses d'un coup : au contact ou hors de portée, et tu esquives le prochain coup." },
     ],
   },
   {
@@ -25,9 +25,9 @@ export const STANDS: StandDef[] = [
     desc: "Un Stand fin comme une ombre de micro, qui entend et marque le souffle des gens.",
     playable: true,
     abilities: [
-      { id: "marchio", name: "Marchio", cost: 1, desc: "Tu marques le souffle d'une personne proche (trois au plus). Tu sais où elle est, et tu entends ce qu'elle dit d'important." },
-      { id: "ascoltare", name: "Ascoltare il respiro", cost: 0, desc: "Tu entends si l'autre ment, s'il a peur, et ce qu'il s'apprête à faire." },
-      { id: "trattenere", name: "Trattenere il respiro", cost: 2, desc: "Une personne marquée perd son souffle : elle est étourdie et ne peut pas agir. Ça ne tue pas." },
+      { id: "marchio", name: "Marquer", cost: 1, desc: "Tu marques le souffle d'une personne proche (trois au plus). Tu sais où elle est, et tu entends ce qu'elle dit d'important." },
+      { id: "ascoltare", name: "Écouter le souffle", cost: 0, desc: "Tu entends si l'autre ment, s'il a peur, et ce qu'il s'apprête à faire." },
+      { id: "trattenere", name: "Couper le souffle", cost: 2, desc: "Une personne marquée perd son souffle : elle est étourdie et ne peut pas agir. Ça ne tue pas." },
       { id: "spiare", name: "Écouter un marqué", cost: 1, desc: "Hors combat : tu écoutes ce que dit une personne marquée, où qu'elle soit." },
     ],
   },
@@ -39,9 +39,9 @@ export const STANDS: StandDef[] = [
     desc: "Une silhouette translucide aux mains immenses. Ce qu'elle touche cesse d'être remarqué.",
     playable: true,
     abilities: [
-      { id: "tocco", name: "Tocco", cost: 1, desc: "Un objet que tu touches n'est plus remarqué : effacer une preuve, voler, cacher une arme, glisser une preuve chez un autre." },
-      { id: "svanire", name: "Svanire", cost: 2, desc: "Toi-même, tu passes inaperçu pendant deux échanges : on ne peut plus te viser, et ton prochain coup surprend." },
-      { id: "disarmare", name: "Disarmare", cost: 1, desc: "L'arme que tu touches est oubliée par son porteur." },
+      { id: "tocco", name: "Toucher", cost: 1, desc: "Un objet que tu touches n'est plus remarqué : effacer une preuve, voler, cacher une arme, glisser une preuve chez un autre." },
+      { id: "svanire", name: "S'effacer", cost: 2, desc: "Toi-même, tu passes inaperçu pendant deux échanges : on ne peut plus te viser, et ton prochain coup surprend." },
+      { id: "disarmare", name: "Désarmer", cost: 1, desc: "L'arme que tu touches est oubliée par son porteur." },
     ],
   },
   {
@@ -52,10 +52,10 @@ export const STANDS: StandDef[] = [
     desc: "Un Stand en armure de soldat, au casque fendu, qui scelle les serments.",
     playable: true,
     abilities: [
-      { id: "giuramento", name: "Giuramento", cost: 2, desc: "Un membre de ta bande jure fidélité (trois frères au plus). Il partage ta force, et s'il te trahit, le serment le frappe." },
-      { id: "scudo", name: "Scudo fraterno", cost: 1, desc: "Le prochain coup qui te vise est réparti entre tes frères présents." },
-      { id: "richiamo", name: "Richiamo", cost: 1, desc: "Un frère absent sent l'appel du serment et te rejoint au prochain échange." },
-      { id: "forza", name: "Forza condivisa", cost: 0, desc: "Toujours actif : chaque frère présent rend toute la bande plus forte." },
+      { id: "giuramento", name: "Serment", cost: 2, desc: "Un membre de ta bande jure fidélité (trois frères au plus). Il partage ta force, et s'il te trahit, le serment le frappe." },
+      { id: "scudo", name: "Bouclier fraternel", cost: 1, desc: "Le prochain coup qui te vise est réparti entre tes frères présents." },
+      { id: "richiamo", name: "Appel", cost: 1, desc: "Un frère absent sent l'appel du serment et te rejoint au prochain échange." },
+      { id: "forza", name: "Force partagée", cost: 0, desc: "Toujours actif : chaque frère présent rend toute la bande plus forte." },
     ],
   },
   // ------------------------------------------------------------ Stands des autres
@@ -83,7 +83,7 @@ export const STANDS: StandDef[] = [
     song: "Jimi Hendrix",
     user: "murolo",
     stats: "Puissance E · Vitesse C · Portée A · Durée A · Précision B · Potentiel C",
-    desc: "Un jeu de cartes vivant. Les cartes se glissent partout et observent pour Murolo. Là où il y a des cartes, ce qui se passe remonte au Don.",
+    desc: "Un jeu de cartes vivant. Les cartes se glissent partout et observent pour Murolo. Là où il y a des cartes, ce qui se passe remonte au Boss.",
     abilities: [],
   },
   {

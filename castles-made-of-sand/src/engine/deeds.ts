@@ -1,6 +1,6 @@
 // Les actes et les rumeurs (bible §5.4) : chaque acte notable laisse une trace —
 // qui l'a fait, où, quand, qui l'a vu, quelle règle il viole, quelles preuves restent.
-// Ceux qui savent en parlent ; la rumeur gagne la rue, les capi, la police, le Don.
+// Ceux qui savent en parlent ; la rumeur gagne la rue, les capi, la police, le Boss.
 
 import { BUSINESS } from "../content/businesses.ts";
 import { DISTRICT } from "../content/districts.ts";
@@ -18,7 +18,7 @@ export const RULE_NAME: Record<CodeRule, string> = {
   omerta: "omertà",
   tributo: "le tribut à l'heure",
   sangue_famiglia: "pas de sang de la famille sans ordre",
-  freccia: "les Flèches appartiennent au Don",
+  freccia: "les Flèches appartiennent au Boss",
 };
 
 interface Base {
@@ -71,7 +71,7 @@ export interface DeedSpec {
   evidence?: number;
   victim?: string;
   victimType?: VictimType;
-  ordered?: boolean; // un meurtre ordonné par le Don ne viole pas le code
+  ordered?: boolean; // un meurtre ordonné par le Boss ne viole pas le code
   actor?: string; // "player" ou "m:<id>"
   public?: boolean; // la rue du quartier le sait tout de suite
   rep?: Partial<Rep>;
@@ -177,7 +177,7 @@ export function isPlayerDeed(d: Deed): boolean {
   return d.actor === "player" || d.actor.startsWith("m:");
 }
 
-/** Quelqu'un apprend un acte. Les conséquences tombent quand le Don ou la police l'apprennent. */
+/** Quelqu'un apprend un acte. Les conséquences tombent quand le Boss ou la police l'apprennent. */
 export function learn(gs: GameState, d: Deed, who: string): boolean {
   if (who === "giorno" || who === "mista" || who === "murolo" || who === "polnareff") who = "don";
   if (d.knownBy.includes(who)) return false;
@@ -196,16 +196,16 @@ function onDonLearns(gs: GameState, d: Deed): void {
   d.reportedToDon = true;
   if (d.rule) {
     gs.flags.donHeardDay = gs.day;
-    // Un homme en qui le Don a confiance a droit au bénéfice du doute ; la chute n'en est que plus dure.
+    // Un homme en qui le Boss a confiance a droit au bénéfice du doute ; la chute n'en est que plus dure.
     const trust = gs.rep.favore >= 60 ? 0.6 : gs.rep.favore >= 40 ? 0.8 : 1;
-    addRep(gs, "sospetto", d.severity * 5 * c * trust, `ce que tu as fait est remonté jusqu'au Don (${d.text})`);
+    addRep(gs, "sospetto", d.severity * 5 * c * trust, `ce que tu as fait est remonté jusqu'au Boss (${d.text})`);
     addRep(gs, "favore", -d.severity * 2 * c, "", true);
     if (d.severity >= 5 && c >= 0.6) gs.flags.donProof = true;
-    log(gs, "warn", `Quelqu'un a parlé : le Don sait que tu as ${d.text}.`);
+    log(gs, "warn", `Quelqu'un a parlé : le Boss sait que tu as ${d.text}.`);
   } else if (d.good) {
-    addRep(gs, "favore", Math.max(1, Math.round(3 * c)), `le Don a entendu parler de toi en bien (${d.text})`);
+    addRep(gs, "favore", Math.max(1, Math.round(3 * c)), `le Boss a entendu parler de toi en bien (${d.text})`);
   } else if (d.kind === "omicidio" || d.kind === "rapina") {
-    addRep(gs, "favore", -2, "le Don n'aime pas le bruit", true);
+    addRep(gs, "favore", -2, "le Boss n'aime pas le bruit", true);
   }
 }
 
@@ -304,7 +304,7 @@ function streetSpread(gs: GameState, d: Deed, dist: DistrictId): void {
   if (chance(gs, watched ? 0.55 : 0.035)) learn(gs, d, "don");
 }
 
-/** Un capo rival dénonce au Don si ça l'arrange. */
+/** Un capo rival dénonce au Boss si ça l'arrange. */
 function factionReport(gs: GameState, d: Deed, f: FactionId): void {
   if (!d.rule || d.severity < 2) return;
   const st = gs.factions[f];

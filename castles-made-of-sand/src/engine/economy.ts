@@ -43,7 +43,7 @@ export function weeklyIncome(gs: GameState): void {
     }
     b.paidThisWeek = true;
   }
-  if (mine > 0) addMoney(gs, mine, "le pizzo de la semaine");
+  if (mine > 0) addMoney(gs, mine, "l'argent de protection de la semaine");
   if (legit > 0) {
     addMoney(gs, legit, "les bénéfices de tes commerces rachetés");
     addRep(gs, "calore", -2 * Math.ceil(legit / 400), "tes affaires légales rassurent la police", true);
@@ -56,7 +56,7 @@ export function weeklyIncome(gs: GameState): void {
 
 export function tributeTarget(gs: GameState): string {
   const c = myCapo(gs);
-  if (c === "vertice") return "au Don";
+  if (c === "vertice") return "au Boss";
   const npc = FACTION_CAPO[c];
   return npc === "baba" ? "à Babà" : `à ${FACTION_NAME[c]}`;
 }
@@ -142,7 +142,7 @@ export function rivalsNight(gs: GameState): void {
         }
       }
     }
-    // L'ambition du Professore grandit.
+    // L'ambition du Professeur grandit.
     if (f === "pastiera") st.ambition = clamp(st.ambition + 0.3, 0, 100);
   }
 }
@@ -154,7 +154,7 @@ export function policeNight(gs: GameState): void {
   if (heat >= 45 && chance(gs, (heat - 35) / 200)) {
     const mine = BUSINESSES.filter((b) => gs.businesses[b.id].protector === "player");
     if (protectedUntil > gs.day) {
-      log(gs, "report", "Le commissaire Esposito t'a fait prévenir : une descente se préparait. Elle n'a rien trouvé.");
+      log(gs, "report", "Le commissaire Carbonara t'a fait prévenir : une descente se préparait. Elle n'a rien trouvé.");
     } else if (mine.length) {
       const b = pick(gs, mine);
       gs.businesses[b.id].prosperity = clamp(gs.businesses[b.id].prosperity - 10, 0, 100);

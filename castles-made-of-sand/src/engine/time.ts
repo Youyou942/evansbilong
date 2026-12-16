@@ -125,14 +125,14 @@ function morning(gs: GameState): void {
 
 function weekly(gs: GameState): void {
   weeklyIncome(gs);
-  // L'argent de Babà : fermer les yeux, ou travailler avec Nicola.
+  // L'argent de Babà : fermer les yeux, ou travailler avec Rhum.
   const deal = Number(gs.flags.babaDeal ?? 0);
   if (deal && gs.factions.baba.alive && !gs.flags.babaExposed) {
     if (deal === 1) addMoney(gs, 1500, "l'enveloppe de Babà, pour tes yeux fermés");
     else {
-      addMoney(gs, 4500, "ta part sur la cocaïne de Nicola");
+      addMoney(gs, 4500, "ta part sur la cocaïne de Rhum");
       gs.player.drugDeals += 1;
-      commitDeed(gs, { kind: "spaccio", text: "fait passer la cocaïne de Nicola à Chiaia", district: "chiaia", witnesses: ["nicola"], evidence: 1, quiet: true });
+      commitDeed(gs, { kind: "spaccio", text: "fait passer la cocaïne de Rhum à Chiaia", district: "chiaia", witnesses: ["nicola"], evidence: 1, quiet: true });
     }
   }
   // Les chantages rapportent, et usent la patience de ceux qui paient.

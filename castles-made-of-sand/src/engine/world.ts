@@ -6,7 +6,7 @@ import { NPC, NPCS } from "../content/npcs.ts";
 import type { DistrictId, FactionId, GameState, Light, Member, Phase, ScenePlace } from "./types.ts";
 import { clamp, isDaylight } from "./util.ts";
 
-export const RANKS = ["Recluta", "Soldato", "Caposquadra", "Capo", "Consigliere"] as const;
+export const RANKS = ["Recrue", "Soldat", "Chef d'équipe", "Capo", "Conseiller"] as const;
 export const SQUAD_LIMIT = [0, 2, 5, 10, 15];
 export const TRIBUTE_RATE = [0.3, 0.3, 0.25, 0.2, 0.15];
 
@@ -15,8 +15,8 @@ export const FACTION_NAME: Record<FactionId, string> = {
   baba: "les hommes de Babà",
   limoncello: "les hommes de Limoncello",
   struffoli: "les hommes de Struffoli",
-  pastiera: "les hommes du Professore",
-  squadra: "la Squadra Esecuzioni",
+  pastiera: "les hommes du Professeur",
+  squadra: "l'équipe d'assassins",
   vertice: "le sommet de Passione",
   polizia: "la police",
   civili: "les gens",
@@ -146,7 +146,7 @@ export function npcName(id: string): string {
 
 /** Nom lisible d'une personne qui sait quelque chose. */
 export function knowerName(gs: GameState, k: string): string {
-  if (k === "don") return "le Don";
+  if (k === "don") return "le Boss";
   if (k === "police") return "la police";
   if (k === "player") return "toi";
   if (k.startsWith("street:")) return `la rue (${DISTRICT[k.slice(7)]?.name ?? k.slice(7)})`;

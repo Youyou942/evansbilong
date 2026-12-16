@@ -60,7 +60,7 @@ export function createJob(gs: GameState, templateId: string, data: Record<string
   };
   t.create(gs, job);
   gs.jobs.push(job);
-  log(gs, "sys", `Nouvel incarico : ${job.title}. ${job.brief} (avant ${dateLabel(job.deadline)})`);
+  log(gs, "sys", `Nouvelle mission : ${job.title}. ${job.brief} (avant ${dateLabel(job.deadline)})`);
   return job;
 }
 
@@ -78,7 +78,7 @@ export function completeJob(gs: GameState, job: Job, quality = 1, note = ""): vo
   job.status = "riuscita";
   gs.player.jobsDone += 1;
   const giver = NPC[job.giver]?.short ?? job.giver;
-  log(gs, "gain", `Incarico réussi : ${job.title}.${note ? ` ${note}` : ""}`);
+  log(gs, "gain", `Mission réussie : ${job.title}.${note ? ` ${note}` : ""}`);
   if (job.reward.money) addMoney(gs, Math.round(job.reward.money * quality), `la part que te donne ${giver}`);
   if (job.reward.favore) addRep(gs, "favore", Math.round(job.reward.favore * quality), "un travail bien fait");
   if (job.reward.rispetto) addRep(gs, "rispetto", Math.round(job.reward.rispetto * quality), "");
@@ -88,7 +88,7 @@ export function completeJob(gs: GameState, job: Job, quality = 1, note = ""): vo
 export function failJob(gs: GameState, job: Job, why: string): void {
   if (job.status !== "attiva") return;
   job.status = "fallita";
-  log(gs, "loss", `Incarico raté : ${job.title}. ${why}`);
+  log(gs, "loss", `Mission ratée : ${job.title}. ${why}`);
   addRep(gs, "favore", -4, "un travail raté");
   relNpc(gs, job.giver, -6);
 }

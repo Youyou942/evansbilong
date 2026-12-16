@@ -36,7 +36,7 @@ export function newGame(setup: Setup): GameState {
     phase: 0,
     mode: { kind: "city" },
     player: {
-      name: setup.name.trim() || "Sconosciuto",
+      name: setup.name.trim() || "Inconnu",
       sex: setup.sex,
       background: bg.id,
       stand: setup.stand,

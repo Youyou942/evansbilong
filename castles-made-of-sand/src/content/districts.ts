@@ -21,11 +21,11 @@ export const DISTRICTS: DistrictDef[] = [
     police: 0.3,
     crowd: 2,
     places: [
-      street("vicoli", "I vicoli", "Les ruelles en pente, les bassi ouverts sur la rue, les mammas aux fenêtres.", ["linge", "escaliers", "scooter"], 2),
+      street("ruelles", "Les ruelles", "Les ruelles en pente, les rez-de-chaussée ouverts sur la rue, les mèress aux fenêtres.", ["linge", "escaliers", "scooter"], 2),
       {
         id: "trattoria_baba",
-        name: "Trattoria « Da Babà »",
-        desc: "Nappes à carreaux, photos de Maradona, une arrière-salle où Ottavio Babà reçoit.",
+        name: "Trattoria « Chez Babà »",
+        desc: "Nappes à carreaux, photos de Maradona, une arrière-salle où Babà reçoit.",
         indoor: true,
         features: ["volets", "tavoli", "cucina", "porta"],
         services: ["trattoria"],
@@ -33,7 +33,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "pegni_peppe",
-        name: "Banco dei pegni de Zi' Peppe",
+        name: "Le mont-de-piété de Tarallo",
         desc: "Un comptoir, des montres, des alliances, et un vieil homme qui se souvient de tout.",
         indoor: true,
         features: ["bancone", "porta", "volets"],
@@ -54,8 +54,8 @@ export const DISTRICTS: DistrictDef[] = [
       street("via_toledo", "Via Toledo", "La foule, les vitrines, les voitures de police garées en double file.", ["foule", "vitrines", "voitures"], 3),
       {
         id: "caffe_corso",
-        name: "Caffè del Corso",
-        desc: "Comptoir en marbre, garçons en veste blanche. Ciro le barista entend tout ce qui se dit.",
+        name: "Café du Corso",
+        desc: "Comptoir en marbre, garçons en veste blanche. Ristretto le barman entend tout ce qui se dit.",
         indoor: true,
         features: ["vitres", "tavoli", "bancone"],
         services: ["bar"],
@@ -63,8 +63,8 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "commissariato",
-        name: "Commissariato",
-        desc: "Le commissariat du quartier. Le commissaire Esposito y a un bureau, et des dettes.",
+        name: "Commissariat",
+        desc: "Le commissariat du quartier. Le commissaire Carbonara y a un bureau, et des dettes.",
         indoor: true,
         features: ["porta", "bureau"],
         services: ["questura"],
@@ -72,7 +72,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "banca",
-        name: "Banca Partenopea",
+        name: "Banque du Midi",
         desc: "Une agence bancaire, ses guichets, son coffre, son vigile fatigué.",
         indoor: true,
         features: ["vitres", "coffre", "porta"],
@@ -94,7 +94,7 @@ export const DISTRICTS: DistrictDef[] = [
       street("gesu_nuovo", "Piazza del Gesù Nuovo", "La façade en pointes de diamant, l'obélisque, les étudiants sur les marches.", ["foule", "obelisque", "eglise"], 2),
       {
         id: "sotterranea",
-        name: "Napoli Sotterranea",
+        name: "Naples souterraine",
         desc: "Des citernes grecques, des tunnels, l'humidité, le noir. Quarante mètres sous la ville.",
         indoor: true,
         features: ["tunnels", "citerne", "escaliers", "noir"],
@@ -103,7 +103,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "biblioteca",
-        name: "Biblioteca universitaria",
+        name: "Bibliothèque universitaire",
         desc: "Des étagères jusqu'au plafond, des étudiants qui dorment sur leurs livres.",
         indoor: true,
         features: ["etageres", "fenetres"],
@@ -121,10 +121,10 @@ export const DISTRICTS: DistrictDef[] = [
     police: 0.3,
     crowd: 3,
     places: [
-      street("mercato_forcella", "Il mercato", "Des étals collés les uns aux autres, des caisses empilées, des cris.", ["etals", "foule", "caisses"], 3),
+      street("mercato_forcella", "Le marché", "Des étals collés les uns aux autres, des caisses empilées, des cris.", ["etals", "foule", "caisses"], 3),
       {
         id: "palestra_vesuvio",
-        name: "Palestra Vesuvio",
+        name: "salle de boxe Vesuvio",
         desc: "Un ring usé, des sacs rafistolés, l'odeur de sueur. On y apprend à frapper.",
         indoor: true,
         features: ["ring", "sacs", "volets"],
@@ -133,7 +133,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "magazzini",
-        name: "I magazzini",
+        name: "Les entrepôts",
         desc: "Des entrepôts sans fenêtre où dort la marchandise de Struffoli.",
         indoor: true,
         features: ["caisses", "chariot", "portail", "noir"],
@@ -154,8 +154,8 @@ export const DISTRICTS: DistrictDef[] = [
       street("rione", "Le strade del rione", "Escaliers, linge, ruelles qui ne mènent nulle part.", ["escaliers", "linge"], 2),
       {
         id: "chiesa_raffaele",
-        name: "La paroisse de Padre Raffaele",
-        desc: "Une église baroque fatiguée, des bancs, un clocher. Padre Raffaele y nourrit les gamins du quartier.",
+        name: "La paroisse du père Amaretto",
+        desc: "Une église baroque fatiguée, des bancs, un clocher. le père Amaretto y nourrit les gamins du quartier.",
         indoor: true,
         features: ["vitraux", "bancs", "cloche"],
         services: ["chiesa"],
@@ -163,7 +163,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "studio_vinicio",
-        name: "Le cabinet du dottor Vinicio",
+        name: "Le cabinet du docteur Grappa",
         desc: "Une lampe, une table d'examen, des instruments. Le docteur soigne les balles sans poser de questions.",
         indoor: true,
         features: ["lampe", "instruments"],
@@ -172,7 +172,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "fontanelle",
-        name: "Cimitero delle Fontanelle",
+        name: "Cimetière des Fontanelle",
         desc: "Une carrière creusée dans le tuf, des milliers de crânes alignés. Personne n'y vient la nuit.",
         indoor: true,
         features: ["cranes", "grotte", "noir"],
@@ -193,7 +193,7 @@ export const DISTRICTS: DistrictDef[] = [
       street("banchina", "La banchina", "Les quais, les grues, les conteneurs, l'eau noire.", ["eau", "conteneurs", "grue"], 1),
       {
         id: "molo_beverello",
-        name: "Molo Beverello",
+        name: "Quai Beverello",
         desc: "Les ferries, les hydroglisseurs, les billets pour Capri, pour la Sicile… ou plus loin.",
         indoor: false,
         features: ["eau", "foule", "ferry"],
@@ -202,8 +202,8 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "magazzino7",
-        name: "Magazzino 7",
-        desc: "L'entrepôt de Regina Limoncello. Des caisses de citrons, et sous les citrons, autre chose.",
+        name: "Entrepôt 7",
+        desc: "L'entrepôt de Limoncello. Des caisses de citrons, et sous les citrons, autre chose.",
         indoor: true,
         features: ["caisses", "grue", "eau"],
         services: ["magazzino"],
@@ -211,7 +211,7 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "bottega_mahmoud",
-        name: "La boutique de Mahmoud El-Masri",
+        name: "La boutique de Koshari",
         desc: "Des antiquités égyptiennes plus ou moins vraies, une odeur d'encens, un homme qui sourit trop.",
         indoor: true,
         features: ["antiquites", "volets"],
@@ -241,8 +241,8 @@ export const DISTRICTS: DistrictDef[] = [
       },
       {
         id: "villa_pastiera",
-        name: "La villa du Professore",
-        desc: "Une villa Liberty, une bibliothèque, un jardin de citronniers. Arturo Pastiera y reçoit en robe de chambre.",
+        name: "La villa du Professeur",
+        desc: "Une villa Liberty, une bibliothèque, un jardin de citronniers. Pastiera y reçoit en robe de chambre.",
         indoor: true,
         features: ["bibliotheque", "fenetres", "jardin"],
         services: [],
@@ -263,7 +263,7 @@ export const DISTRICTS: DistrictDef[] = [
       street("sant_elmo", "Castel Sant'Elmo", "Les remparts en étoile, la vue sur la baie, le vent.", ["remparts", "vue", "escaliers"], 1),
       {
         id: "funicolare",
-        name: "La funicolare",
+        name: "Le funiculaire",
         desc: "La cabine qui descend vers Chiaia, serrée, lente.",
         indoor: true,
         features: ["cabine", "rails"],

@@ -67,7 +67,7 @@ topic({
     if (gs.don.fugo === "verifica") lines.push(`« Un jeune homme très poli pose des questions à ${districtName(gs.don.fugoDistrict ?? "quartieri")}. Avec une fille qui fait peur. »`);
     if (gs.don.murolo.length) lines.push("« On trouve des cartes à jouer partout, ces temps-ci. Bizarre, non ? »");
     if (gs.flags.lastAttackBy) lines.push(`« Paraît que ce sont ${String(gs.flags.lastAttackBy) === "baba" ? "les hommes de Babà" : `les gens de ${NPC[String(gs.flags.lastAttackBy)]?.short ?? gs.flags.lastAttackBy}`} qui ont cassé la boutique l'autre nuit. »`);
-    if (gs.day >= 15) lines.push("« Le Professore reçoit beaucoup de monde à Castel Sant'Elmo, le dimanche. Des gens qui ne viennent pas pour la vue. »");
+    if (gs.day >= 15) lines.push("« Le Professeur reçoit beaucoup de monde à Castel Sant'Elmo, le dimanche. Des gens qui ne viennent pas pour la vue. »");
     if (gs.day >= 18) lines.push("« Il y a un Égyptien au port qui demande à tous les marins s'ils ont vu une flèche. Une flèche ! »");
     lines.push("« La lire est morte, et les prix ont doublé. Voilà la nouvelle. »");
     npcSays(gs, t, pick(gs, lines));
@@ -85,7 +85,7 @@ topic({
   when: (gs) => !activeJobs(gs).some((j) => j.giver === "baba") && !gs.flags.babaHostile,
   run: (gs, s, t) => {
     const j = offerJob(gs, "baba");
-    if (j) npcSays(gs, t, `« Justement, figlio mio. ${j.brief} »`);
+    if (j) npcSays(gs, t, `« Justement, mon garçon. ${j.brief} »`);
     else npcSays(gs, t, "« Pas aujourd'hui. Reviens demain. »");
   },
   repeat: true,
@@ -98,8 +98,8 @@ topic({
   run: (gs, s, t) => {
     const r = gs.player.rank;
     if (r === 0) npcSays(gs, t, gs.flags.bustaDone ? "« Tu es déjà des nôtres, presque. Dimanche, on en parle. »" : "« Fais d'abord ce que je t'ai demandé. »");
-    else if (r === 1) npcSays(gs, t, `« Caposquadra ? Il te faut des hommes, du respect, et que le Don t'aime. » Il compte sur ses doigts. « Respect ${gs.rep.rispetto}/30, faveur ${gs.rep.favore}/35, au moins un homme. »`);
-    else npcSays(gs, t, "« Plus haut que caposquadra ? Il faut une place libre, ou beaucoup, beaucoup d'argent. Quatre-vingt mille. »");
+    else if (r === 1) npcSays(gs, t, `« Chef d'équipe ? Il te faut des hommes, du respect, et que le Boss t'aime. » Il compte sur ses doigts. « Respect ${gs.rep.rispetto}/30, faveur ${gs.rep.favore}/35, au moins un homme. »`);
+    else npcSays(gs, t, "« Plus haut que chef d'équipe ? Il faut une place libre, ou beaucoup, beaucoup d'argent. Quatre-vingt mille. »");
   },
   repeat: true,
 });
@@ -120,9 +120,9 @@ topic({
 topic({
   id: "baba_nicola",
   npc: "baba",
-  label: "« Parle-moi de Nicola. »",
+  label: "« Parle-moi de Rhum. »",
   run: (gs, s, t) => {
-    npcSays(gs, t, "« Mon neveu ? Un bon garçon. Un peu nerveux. Il ira loin, Nicola. » Il dit ça comme on récite une prière.");
+    npcSays(gs, t, "« Mon neveu ? Un bon garçon. Un peu nerveux. Il ira loin, Rhum. » Il dit ça comme on récite une prière.");
   },
 });
 
@@ -165,7 +165,7 @@ topic({
   label: "« Qui est l'Égyptien qui pose des questions au port ? »",
   when: (gs) => gs.day >= 15,
   run: (gs, s, t) => {
-    npcSays(gs, t, "« Mahmoud ? Un antiquaire. Il me fait passer des statuettes. Ces temps-ci, il cherche autre chose. Quelque chose que le Professore lui paie très cher de chercher. »");
+    npcSays(gs, t, "« Koshari ? Un antiquaire. Il me fait passer des statuettes. Ces temps-ci, il cherche autre chose. Quelque chose que le Professeur lui paie très cher de chercher. »");
     gs.flags.arrowRumor = true;
   },
 });
@@ -199,7 +199,7 @@ topic({
   },
 });
 
-// ---------------------------------------------------------------- le Professore
+// ---------------------------------------------------------------- le Professeur
 
 topic({
   id: "prof_scacchi",
@@ -215,19 +215,19 @@ topic({
       npcSays(gs, t, "« Échec et mat. Ne soyez pas triste : personne ne me bat. Enfin, presque personne. Un garçon de seize ans m'a battu, l'an dernier. »");
     }
   },
-  hint: "Astuzia",
+  hint: "Ruse",
 });
 
 topic({
   id: "prof_don",
   npc: "pastiera",
-  label: "« Que pensez-vous du Don ? »",
+  label: "« Que pensez-vous du Boss ? »",
   run: (gs, s, t) => {
     if (Number(gs.flags.profInterest ?? 0) >= 1 || gs.rep.sospetto >= 30) {
       npcSays(gs, t, "Il enlève ses lunettes. « Je pense qu'un enfant ne devrait pas commander à des hommes. Je pense que la drogue n'est pas le problème, que le problème, c'est la faiblesse. Je pense… » Il remet ses lunettes. « Je pense que nous en reparlerons. Le dimanche, à Sant'Elmo. »");
       gs.flags.plotInvite = true;
       gs.secrets.pastiera_complotto.known = true;
-    } else npcSays(gs, t, "« Le Don est le Don. Nous lui devons tout. » Il sourit comme on ferme une porte.");
+    } else npcSays(gs, t, "« Le Boss est le Boss. Nous lui devons tout. » Il sourit comme on ferme une porte.");
   },
 });
 
@@ -242,10 +242,10 @@ topic({
       npcSays(gs, t, "« Reviens quand tu auras de quoi. »");
       return;
     }
-    addMoney(gs, -1000, "Esposito");
+    addMoney(gs, -1000, "Carbonara");
     gs.flags.espositoPaid = gs.day + 7;
-    addRep(gs, "calore", -10, "Esposito range ton dossier dans un tiroir");
-    commitDeed(gs, { kind: "corruzione", text: "acheté le commissaire Esposito", witnesses: ["esposito"], evidence: 0, quiet: true });
+    addRep(gs, "calore", -10, "Carbonara range ton dossier dans un tiroir");
+    commitDeed(gs, { kind: "corruzione", text: "acheté le commissaire Carbonara", witnesses: ["esposito"], evidence: 0, quiet: true });
     npcSays(gs, t, "« Je n'ai rien vu. Cette semaine. »");
   },
   repeat: true,
@@ -260,12 +260,12 @@ topic({
       npcSays(gs, t, "« Rien n'est gratuit. »");
       return;
     }
-    addMoney(gs, -300, "un tuyau d'Esposito");
+    addMoney(gs, -300, "un tuyau de Carbonara");
     const known = hotDeeds(gs).filter((d) => d.knownBy.includes("police"));
     if (!known.length) npcSays(gs, t, "« Rien. Tu es propre. Pour l'instant. »");
     else {
       for (const d of known) if (!d.revealed.includes("police")) d.revealed.push("police");
-      npcSays(gs, t, `« On sait que tu as ${known.map((d) => d.text).slice(0, 3).join(", ")}. Cimmino a un dossier : ${Number(gs.flags.cimminoFile ?? 0)} pièce(s) solides. »`);
+      npcSays(gs, t, `« On sait que tu as ${known.map((d) => d.text).slice(0, 3).join(", ")}. Burrata a un dossier : ${Number(gs.flags.cimminoFile ?? 0)} pièce(s) solides. »`);
     }
   },
   repeat: true,
@@ -277,7 +277,7 @@ topic({
   label: "Écouter sa proposition",
   when: (gs) => gs.rep.calore >= 30 || gs.rep.onore >= 40,
   run: (gs, s, t) => {
-    npcSays(gs, t, "« Vous n'êtes pas comme eux. Donnez-moi un nom. Un seul. Le Professore, Babà, qui vous voulez. Et votre dossier disparaît. »");
+    npcSays(gs, t, "« Vous n'êtes pas comme eux. Donnez-moi un nom. Un seul. Le Professeur, Babà, qui vous voulez. Et votre dossier disparaît. »");
     s.data.cimminoOffer = true;
   },
 });
@@ -287,7 +287,7 @@ topic({
 topic({
   id: "concetta_mangia",
   npc: "concetta",
-  label: "Manger une pizza chez Donna Concetta",
+  label: "Manger une pizza chez Margherita",
   run: (gs, s, t) => {
     npcSays(gs, t, "« Mangia ! Tu es maigre comme un clou. » Une marinara, du vin rouge, la radio qui joue Pino Daniele.");
     gs.player.spirito = Math.min(10, gs.player.spirito + 2);
@@ -298,7 +298,7 @@ topic({
 topic({
   id: "peppe_info",
   npc: "peppe",
-  label: "« Qui parle de moi, Zi' Peppe ? » (300 €)",
+  label: "« Qui parle de moi, Tarallo ? » (300 €)",
   run: (gs, s, t) => {
     if (gs.player.money < 300) {
       npcSays(gs, t, "« L'information, ça se paie. »");
@@ -309,7 +309,7 @@ topic({
       npcSays(gs, t, "« Personne. Garde ton argent. »");
       return;
     }
-    addMoney(gs, -300, "les informations de Zi' Peppe");
+    addMoney(gs, -300, "les informations de Tarallo");
     const shown = reveal(gs, d, 4);
     npcSays(gs, t, `« Ce que tu as fait — tu as ${d.text} — ça circule. ${shown.length ? `${shown.map((k) => knowerName(gs, k)).join(", ")} le savent.` : "Je ne t'apprends rien de neuf."} »`);
     log(gs, "sys", `Qui sait : ${describeKnowers(gs, d)}.`);
@@ -320,7 +320,7 @@ topic({
 topic({
   id: "peppe_vendre",
   npc: "peppe",
-  label: "Vendre un secret à Zi' Peppe",
+  label: "Vendre un secret à Tarallo",
   when: (gs) => Object.values(gs.secrets).some((x) => x.known && !x.exposed && !gs.flags[`sold_${x.id}`]),
   run: (gs, s, t) => {
     const sec = Object.values(gs.secrets).find((x) => x.known && !x.exposed && !gs.flags[`sold_${x.id}`])!;
@@ -358,7 +358,7 @@ topic({
 topic({
   id: "ciro_ragots",
   npc: "ciro",
-  label: "« Alors, Ciro, ça raconte quoi ? »",
+  label: "« Alors, Ristretto, ça raconte quoi ? »",
   run: (gs, s, t) => {
     const rivals = ["baba", "limoncello", "struffoli", "pastiera"] as const;
     const f = pick(gs, [...rivals]);
@@ -377,8 +377,8 @@ topic({
   when: (gs) => !!gs.flags.arrowRumor || gs.day >= 20,
   run: (gs, s, t) => {
     if (gs.npcs.mahmoud.rel >= 15 || gs.player.money >= 2000) {
-      if (gs.npcs.mahmoud.rel < 15) addMoney(gs, -2000, "la langue de Mahmoud");
-      npcSays(gs, t, "Il baisse le rideau de fer. « Six flèches. Un chantier près de Louxor. Un jeune Italien aux cheveux roses. Cinq flèches vendues à une vieille femme. Une sixième… perdue. Moi, je crois qu'elle n'a jamais quitté l'Égypte. Le Professore le croit aussi. »");
+      if (gs.npcs.mahmoud.rel < 15) addMoney(gs, -2000, "la langue de Koshari");
+      npcSays(gs, t, "Il baisse le rideau de fer. « Six flèches. Un chantier près de Louxor. Un jeune Italien aux cheveux roses. Cinq flèches vendues à une vieille femme. Une sixième… perdue. Moi, je crois qu'elle n'a jamais quitté l'Égypte. Le Professeur le croit aussi. »");
       gs.flags.arrowKnown = true;
     } else npcSays(gs, t, "« Des statues, mon ami. Des statues. » (Il faudrait le payer — 2 000 € — ou qu'il t'apprécie.)");
   },
@@ -387,7 +387,7 @@ topic({
 topic({
   id: "nduja_lavoro",
   npc: "nduja",
-  label: "« Le Don a besoin de quelqu'un ? »",
+  label: "« Le Boss a besoin de quelqu'un ? »",
   when: (gs) => gs.player.rank >= 2 && !activeJobs(gs).some((j) => j.giver === "nduja"),
   run: (gs, s, t) => {
     const j = offerJob(gs, "nduja");
@@ -400,7 +400,7 @@ topic({
   npc: "murolo",
   label: "« Qu'est-ce que tu surveilles, exactement ? »",
   run: (gs, s, t) => {
-    npcSays(gs, t, `Il retourne une carte : le valet de pique. « Ce que le Don me demande de surveiller. Aujourd'hui : ${gs.don.murolo.map(districtName).join(", ") || "rien de spécial"}. Demain, qui sait ? »`);
+    npcSays(gs, t, `Il retourne une carte : le valet de pique. « Ce que le Boss me demande de surveiller. Aujourd'hui : ${gs.don.murolo.map(districtName).join(", ") || "rien de spécial"}. Demain, qui sait ? »`);
   },
   repeat: true,
 });
@@ -408,7 +408,7 @@ topic({
 topic({
   id: "nicola_place",
   npc: "nicola",
-  label: "« La place de caposquadra, tu la veux vraiment ? »",
+  label: "« La place de chef d'équipe, tu la veux vraiment ? »",
   run: (gs, s, t) => {
     npcSays(gs, t, "« Elle est à moi. Mon oncle l'a promise. Toi, tu es arrivé hier. » Il sourit. « Fais attention où tu mets les pieds, à Chiaia. »");
     if (gs.player.stand === "every_breath") log(gs, "sys", "Son souffle accélère quand il prononce « Chiaia ». Il a quelque chose à cacher là-bas.");
@@ -436,7 +436,7 @@ setTopicProvider((gs, s, t) => {
       }),
     });
   }
-  // La proposition de Cimmino : trahir l'omertà.
+  // La proposition de Burrata : trahir l'omertà.
   if (t.npcId === "cimmino" && s.data.cimminoOffer) {
     for (const f of ["baba", "pastiera", "struffoli", "limoncello"]) {
       out.push({
@@ -446,7 +446,7 @@ setTopicProvider((gs, s, t) => {
         risk: "violation",
         hint: "ton dossier disparaît ; c'est la pire des trahisons",
         run: () => beat(gs, () => {
-          addRep(gs, "calore", -40, "Cimmino referme ton dossier");
+          addRep(gs, "calore", -40, "Burrata referme ton dossier");
           gs.flags.cimminoFile = 0;
           relFaction(gs, f as "baba", -50);
           commitDeed(gs, { kind: "delazione", text: `donné ${NPC[f].short} à la police`, rule: "omerta", severity: 4, witnesses: ["cimmino"], evidence: 1 });
@@ -513,7 +513,7 @@ function takeBusiness(gs: GameState, s: SceneState): void {
   st.sentiment = s.data.threatened ? -20 : 20;
   log(gs, "gain", `${b.name} est maintenant sous ta protection.`);
   if (from !== "none") {
-    // Prendre un client à un autre capo n'est pas trahir le Don : c'est la concurrence, et le capo s'en souviendra.
+    // Prendre un client à un autre capo n'est pas trahir le Boss : c'est la concurrence, et le capo s'en souviendra.
     commitDeed(gs, {
       kind: "sabotaggio", text: `pris ${b.name} à ${NPC[from]?.short ?? from}`, district: b.district, rule: null, severity: 1,
       witnesses: [`b:${id}`], evidence: 1,
@@ -528,14 +528,14 @@ registerGoal({
   onEnd: (gs, s) => {
     const n = s.actors.find((a) => a.npcId === "nicola");
     if (s.outcome === "vittoria" && n && n.ferite >= 3) {
-      promote(gs, 2, "La foule a vu Nicola à terre. Mista n'a même pas eu besoin de parler.");
+      promote(gs, 2, "La foule a vu Rhum à terre. Mista n'a même pas eu besoin de parler.");
       addRep(gs, "rispetto", 6, "un duel gagné devant tout Toledo");
       relNpc(gs, "nicola", -40);
       gs.flags.nicolaRevenge = gs.day + 5;
     } else if (s.outcome !== "vittoria") {
       gs.flags.nicolaCapo = true;
       gs.don.promotionsBlockedUntil = gs.day + 14;
-      addRep(gs, "rispetto", -5, "Nicola t'a battu devant tout le monde");
+      addRep(gs, "rispetto", -5, "Rhum t'a battu devant tout le monde");
     }
   },
 });
@@ -674,18 +674,18 @@ registerGoal({
     const crew = s.actors.filter((a) => a.memberId && a.ferite < 3).length;
     if (s.outcome === "vittoria") {
       const gain = randInt(gs, 15000, 30000) + crew * 2000;
-      addMoney(gs, gain, "le coffre de la Banca del Mezzogiorno");
+      addMoney(gs, gain, "le coffre de la Banque du Midi");
       gs.flags.bankDone = true;
       commitDeed(gs, {
-        kind: "rapina", text: "braqué la Banca del Mezzogiorno", district: s.place.district, severity: 4,
+        kind: "rapina", text: "braqué la Banque du Midi", district: s.place.district, severity: 4,
         witnesses: [`c:${s.place.district}`, "x:le directeur de la banque|toledo"], evidence: 2, public: true,
         rep: { rispetto: 8, paura: 6 },
       });
       addRep(gs, "calore", 25, "toute la police de Naples cherche les braqueurs");
-      addRep(gs, "sospetto", 6, "le Don se demande qui fait autant de bruit");
+      addRep(gs, "sospetto", 6, "le Boss se demande qui fait autant de bruit");
     } else {
       gs.flags.bankDone = true;
-      commitDeed(gs, { kind: "rapina", text: "raté le braquage de la Banca del Mezzogiorno", district: s.place.district, severity: 3, witnesses: [`c:${s.place.district}`], evidence: 2, public: true });
+      commitDeed(gs, { kind: "rapina", text: "raté le braquage de la Banque du Midi", district: s.place.district, severity: 3, witnesses: [`c:${s.place.district}`], evidence: 2, public: true });
       addRep(gs, "calore", 15, "un braquage raté, ça fait du bruit");
     }
   },

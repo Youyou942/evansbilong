@@ -29,8 +29,8 @@ const AXIS_HELP: Record<string, string> = {
   rispetto: "ce que les gens de la rue pensent de ta force",
   onore: "ta parole, tes principes ; négatif : on te sait sans scrupules",
   paura: "la peur que tu inspires",
-  favore: "ce que pense le Don de toi",
-  sospetto: "ce que le Don soupçonne ; à 50, Fugo enquête",
+  favore: "ce que pense le Boss de toi",
+  sospetto: "ce que le Boss soupçonne ; à 50, Fugo enquête",
   calore: "l'attention de la police ; à 75, elle vient te chercher",
 };
 
@@ -79,7 +79,7 @@ export function threatLines(gs: GameState): string[] {
   const pw = power(gs);
   const cap = RANK_CAPACITY[gs.player.rank];
   const d = gs.don;
-  const out = [`Menace aux yeux du Don : ${m}/100 · puissance ${pw} pour un ${RANKS[gs.player.rank]} (normal jusqu'à ${cap})`];
+  const out = [`Menace aux yeux du Boss : ${m}/100 · puissance ${pw} pour un ${RANKS[gs.player.rank]} (normal jusqu'à ${cap})`];
   switch (d.fugo) {
     case "osservato":
       out.push(`Murolo te surveille : ses cartes sont à ${d.murolo.map(districtName).join(", ") || "Naples"}. Ce qui s'y passe remonte vite.`);
@@ -94,15 +94,15 @@ export function threatLines(gs: GameState): string[] {
       out.push(d.mistaSent ? "Mista te chasse. Le port, le premier ferry : c'est peut-être ta seule chance." : "Tu as échappé à Fugo une fois. Il te cherche encore.");
       break;
     default:
-      out.push(m >= 30 ? "Le Don commence à se demander qui tu es." : "Le Don ne s'intéresse pas à toi. C'est bien.");
+      out.push(m >= 30 ? "Le Boss commence à se demander qui tu es." : "Le Boss ne s'intéresse pas à toi. C'est bien.");
   }
-  if (gs.rep.calore >= 55) out.push(`La police s'intéresse à toi (Calore ${gs.rep.calore}). À 75, elle vient t'arrêter.`);
+  if (gs.rep.calore >= 55) out.push(`La police s'intéresse à toi (Police ${gs.rep.calore}). À 75, elle vient t'arrêter.`);
   return out;
 }
 
 export function squadLines(gs: GameState): string[] {
   const ms = gs.members.filter((m) => m.status === "attivo" || m.status === "arrestato");
-  if (!ms.length) return [gs.player.rank < 1 ? "Pas de bande : il faut d'abord être Soldato." : `Personne encore (jusqu'à ${squadLimit(gs)} hommes).`];
+  if (!ms.length) return [gs.player.rank < 1 ? "Pas de bande : il faut d'abord être Soldat." : `Personne encore (jusqu'à ${squadLimit(gs)} hommes).`];
   return ms.map((m) => `${m.name}${m.sworn ? " ✠" : ""} — ${m.status === "arrestato" ? "en prison" : taskLabel(m)} · loyauté ${m.lealta}${m.ferite ? ` · blessé ${m.ferite}` : ""} · ${money(m.pay)}/sem.`);
 }
 
@@ -118,20 +118,20 @@ export function businessLines(gs: GameState): string[] {
 
 export function jobLines(gs: GameState): string[] {
   const js = activeJobs(gs);
-  if (!js.length) return ["Aucun incarico en cours. Les capi en donnent quand on leur parle."];
+  if (!js.length) return ["Aucune mission en cours. Les capi en donnent quand on leur parle."];
   return js.map((j) => `${j.title} — ${j.brief} (${districtName(j.district)}, avant ${dateLabel(j.deadline)})`);
 }
 
 export function secretLines(gs: GameState): string[] {
   const s = Object.values(gs.secrets).filter((x) => x.known);
   if (!s.length) return ["Tu ne sais encore rien qui vaille de l'or."];
-  return s.map((x) => `${SECRET_LABEL[x.id] ?? x.id}${x.exposed ? " (révélé au Don)" : x.usedForBlackmail ? " (tu t'en sers)" : ""}`);
+  return s.map((x) => `${SECRET_LABEL[x.id] ?? x.id}${x.exposed ? " (révélé au Boss)" : x.usedForBlackmail ? " (tu t'en sers)" : ""}`);
 }
 
 export function deedLines(gs: GameState): string[] {
   const ds = hotDeeds(gs).slice(0, 8);
   if (!ds.length) return ["Rien de compromettant ne circule sur toi."];
-  return ds.map((d) => `Tu as ${d.text} — ${d.knownBy.filter((k) => k !== "player").length} au courant${d.knownBy.includes("don") ? ", dont le Don" : ""}${d.knownBy.includes("police") ? ", dont la police" : ""}`);
+  return ds.map((d) => `Tu as ${d.text} — ${d.knownBy.filter((k) => k !== "player").length} au courant${d.knownBy.includes("don") ? ", dont le Boss" : ""}${d.knownBy.includes("police") ? ", dont la police" : ""}`);
 }
 
 export function whereLines(gs: GameState): string[] {
@@ -204,6 +204,6 @@ export function summaryLines(gs: GameState): string[] {
     `${p.name}, ${RANKS[p.rank]}, ${dateLabel(gs.day)}.`,
     `Argent : ${money(p.money)} · hommes : ${activeMembers(gs).length} · commerces : ${playerBusinesses(gs).length}`,
     `Missions réussies : ${p.jobsDone} · morts sur la conscience : ${p.kills} · innocents blessés : ${p.civiliansHarmed}`,
-    `Respect ${gs.rep.rispetto} · Honneur ${gs.rep.onore} · Peur ${gs.rep.paura} · Faveur du Don ${gs.rep.favore}`,
+    `Respect ${gs.rep.rispetto} · Honneur ${gs.rep.onore} · Peur ${gs.rep.paura} · Faveur du Boss ${gs.rep.favore}`,
   ];
 }

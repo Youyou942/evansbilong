@@ -6,19 +6,19 @@ import { activeMembers, playerBusinesses } from "./world.ts";
 import { bound, clamp, g, log, signed } from "./util.ts";
 
 export const AXES: { id: keyof Rep; name: string; min: number; max: number }[] = [
-  { id: "rispetto", name: "Rispetto", min: 0, max: 100 },
-  { id: "onore", name: "Onore", min: -100, max: 100 },
-  { id: "paura", name: "Paura", min: 0, max: 100 },
-  { id: "favore", name: "Favore", min: 0, max: 100 },
-  { id: "sospetto", name: "Sospetto", min: 0, max: 100 },
-  { id: "calore", name: "Calore", min: 0, max: 100 },
+  { id: "rispetto", name: "Respect", min: 0, max: 100 },
+  { id: "onore", name: "Honneur", min: -100, max: 100 },
+  { id: "paura", name: "Peur", min: 0, max: 100 },
+  { id: "favore", name: "Faveur", min: 0, max: 100 },
+  { id: "sospetto", name: "Soupçon", min: 0, max: 100 },
+  { id: "calore", name: "Police", min: 0, max: 100 },
 ];
 
 export const ATTR_NAME: Record<Attr, string> = {
-  forza: "Forza",
-  astuzia: "Astuzia",
-  carisma: "Carisma",
-  sangue: "Sangue freddo",
+  forza: "Force",
+  astuzia: "Ruse",
+  carisma: "Charisme",
+  sangue: "Sang-froid",
 };
 
 /** Change un axe de réputation et l'écrit dans le récit. */
@@ -79,14 +79,14 @@ interface EpithetDef {
 }
 
 export const EPITHETS: EpithetDef[] = [
-  { id: "protettore", m: "il Protettore", f: "la Protettrice", desc: "Tu protèges les faibles. Les quartiers t'aiment.", when: (gs) => gs.player.protections >= 3 && gs.rep.onore >= 25 },
-  { id: "macellaio", m: "il Macellaio", f: "la Macellaia", desc: "Tu fais couler le sang. On baisse les yeux quand tu passes.", when: (gs) => gs.player.kills >= 3 || gs.player.civiliansHarmed >= 3 },
-  { id: "spacciatore", m: "lo Spacciatore", f: "la Spacciatrice", desc: "Tu vends ce que Giorno a interdit. Ça se sait.", when: (gs) => gs.player.drugDeals >= 3 },
-  { id: "infame", m: "l'Infame", f: "l'Infame", desc: "Tu as trahi. Personne ne l'oublie.", when: (gs) => !!gs.flags.infame },
-  { id: "generoso", m: "il Generoso", f: "la Generosa", desc: "Tu donnes. Les pauvres prient pour toi.", when: (gs) => gs.player.gifts >= 3 },
-  { id: "volpe", m: "la Volpe", f: "la Volpe", desc: "Tu mens, tu manœuvres, tu t'en sors.", when: (gs) => gs.player.deceptions >= 4 },
-  { id: "senzapaura", m: "il Senza Paura", f: "la Senza Paura", desc: "Tu as tenu tête à des porteurs de Stand.", when: (gs) => gs.player.standWins >= 3 },
-  { id: "fedele", m: "il Fedele", f: "la Fedele", desc: "Le Don peut compter sur toi.", when: (gs) => gs.rep.favore >= 60 && gs.day >= 14 && !gs.deeds.some((d) => d.actor !== "x" && d.rule && d.knownBy.includes("don")) },
+  { id: "protettore", m: "le Protecteur", f: "la Protectrice", desc: "Tu protèges les faibles. Les quartiers t'aiment.", when: (gs) => gs.player.protections >= 3 && gs.rep.onore >= 25 },
+  { id: "macellaio", m: "le Boucher", f: "la Bouchère", desc: "Tu fais couler le sang. On baisse les yeux quand tu passes.", when: (gs) => gs.player.kills >= 3 || gs.player.civiliansHarmed >= 3 },
+  { id: "spacciatore", m: "le Dealer", f: "la Dealeuse", desc: "Tu vends ce que Giorno a interdit. Ça se sait.", when: (gs) => gs.player.drugDeals >= 3 },
+  { id: "infame", m: "l'Infâme", f: "l'Infâme", desc: "Tu as trahi. Personne ne l'oublie.", when: (gs) => !!gs.flags.infame },
+  { id: "generoso", m: "le Généreux", f: "la Généreuse", desc: "Tu donnes. Les pauvres prient pour toi.", when: (gs) => gs.player.gifts >= 3 },
+  { id: "volpe", m: "le Renard", f: "la Renarde", desc: "Tu mens, tu manœuvres, tu t'en sors.", when: (gs) => gs.player.deceptions >= 4 },
+  { id: "senzapaura", m: "il Senza Peur", f: "la Senza Peur", desc: "Tu as tenu tête à des porteurs de Stand.", when: (gs) => gs.player.standWins >= 3 },
+  { id: "fedele", m: "le Fidèle", f: "la Fidèle", desc: "Le Boss peut compter sur toi.", when: (gs) => gs.rep.favore >= 60 && gs.day >= 14 && !gs.deeds.some((d) => d.actor !== "x" && d.rule && d.knownBy.includes("don")) },
 ];
 
 export function epithetLabel(gs: GameState, id: string): string {

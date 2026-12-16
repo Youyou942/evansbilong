@@ -7,7 +7,8 @@ import { BUSINESS } from "../content/businesses.ts";
 import { DISTRICT, NAPLES, placeDef } from "../content/districts.ts";
 import { denounce, promote, SECRET_LABEL, startFugoTalk } from "../content/events.ts";
 import { NPC } from "../content/npcs.ts";
-import { RECRUITS } from "../content/recruits.ts";
+import { STAND } from "../content/stands.ts";
+import { RECRUITS, TRAITS } from "../content/recruits.ts";
 import { commitDeed, hotDeeds, reveal, RULE_NAME, scare, silence } from "./deeds.ts";
 import { pushEvent } from "./events.ts";
 import { jobActions } from "./jobs.ts";
@@ -117,7 +118,7 @@ function menuEntries(gs: GameState): Choice[] {
     if (!hot) log(gs, "sys", "Rien de compromettant ne circule sur toi. Pour l'instant.");
     open(gs, "rumeurs");
   }));
-  out.push(C("menu:passione", "Passione : la famille, le Don", "Gérer", () => open(gs, "passione")));
+  out.push(C("menu:passione", "Passione : la famille, le Boss", "Gérer", () => open(gs, "passione")));
   return out;
 }
 
@@ -220,7 +221,7 @@ function placeOptions(gs: GameState): Choice[] {
             at(gs, pl.id);
             addMoney(gs, -20, "le dîner", true);
             p.spirito = Math.min(10, p.spirito + 2);
-            narr(gs, pick(gs, ["Des pâtes aux palourdes, un verre de Gragnano. Les conversations s'arrêtent quand tu entres, puis reprennent.", "Genovese, vin rouge, et la radio qui annonce que Naples a perdu."]));
+            narr(gs, pick(gs, ["Des pâtes aux palourdes, un verre de vin rouge. Les conversations s'arrêtent quand tu entres, puis reprennent.", "Genovese, vin rouge, et la radio qui annonce que Naples a perdu."]));
             if (chance(gs, 0.3)) {
               const d = hotDeeds(gs).find((x) => x.district === gs.player.district);
               if (d) { const r = reveal(gs, d, 1); if (r.length) log(gs, "sys", `À la table d'à côté, ${knowerName(gs, r[0])} parle de toi : tu as ${d.text}.`); }
@@ -247,20 +248,20 @@ function placeOptions(gs: GameState): Choice[] {
             at(gs, pl.id);
             gainXp(gs, "astuzia", 3);
             narr(gs, "Des heures sur des livres de droit, d'histoire, de comptabilité. Ce que sait un avocat, un mafieux doit le savoir mieux.");
-          }, { hint: "expérience : Astuzia" }));
+          }, { hint: "expérience : Ruse" }));
           break;
         case "palestra":
-          out.push(A(gs, `place:${pl.id}:allenarsi`, "T'entraîner à la Palestra Vesuvio (10 €)", "Lieux", () => {
+          out.push(A(gs, `place:${pl.id}:allenarsi`, "T'entraîner à la salle de boxe Vesuvio (10 €)", "Lieux", () => {
             at(gs, pl.id);
             addMoney(gs, -10, "", true);
             gainXp(gs, "forza", 3);
             narr(gs, "Sac de sable, corde, sueur. Un vieux boxeur te corrige ta garde.");
-          }, { hint: "expérience : Forza", disabled: p.money < 10 ? "pas 10 €" : undefined }));
+          }, { hint: "expérience : Force", disabled: p.money < 10 ? "pas 10 €" : undefined }));
           out.push(A(gs, `place:${pl.id}:ring`, "Monter sur le ring (mise 200 €)", "Lieux", () => {
             at(gs, pl.id);
             addMoney(gs, -200, "la mise", true);
             const lvl = Math.min(5, 2 + Math.floor(gs.rep.rispetto / 25));
-            const boxer = thug(pick(gs, ["Tonino 'o Martello", "Salvatore Pugno", "Ciccio Ferro", "Raffaella la Rossa"]), "m", lvl, 2, { morale: 90, vt: "", ai: "teppista" });
+            const boxer = thug(pick(gs, ["Martello", "Pugno", "Ferro", "Arrabbiata"]), "m", lvl, 2, { morale: 90, vt: "", ai: "teppista" });
             startScene(gs, {
               kind: "fight", title: "Le ring", place: placeFor(gs, pl.id), actors: [boxer], goal: "ring", allies: false,
               data: { noDeeds: true, noShame: true, handledDefeat: true, purse: 500 },
@@ -284,9 +285,9 @@ function placeOptions(gs: GameState): Choice[] {
         case "medico": {
           const cost = 300;
           if (p.ferite > 0) {
-            out.push(A(gs, `place:${pl.id}:curarsi`, `Te faire soigner par le dottor Vinicio (${cost} €)`, "Lieux", () => {
+            out.push(A(gs, `place:${pl.id}:curarsi`, `Te faire soigner par le docteur Grappa (${cost} €)`, "Lieux", () => {
               at(gs, pl.id);
-              addMoney(gs, -cost, "le dottor Vinicio");
+              addMoney(gs, -cost, "le docteur Grappa");
               p.ferite = Math.max(0, p.ferite - 2);
               p.lastHeal = gs.day;
               narr(gs, "Il recoud sans poser de questions. « Évitez les escaliers. Et les gens. »");
@@ -302,7 +303,7 @@ function placeOptions(gs: GameState): Choice[] {
                 m.ferite = Math.max(0, m.ferite - 1);
                 m.lealta = Math.min(100, m.lealta + 3);
               }
-              narr(gs, "Vinicio soigne tes hommes un par un. Ils s'en souviendront.");
+              narr(gs, "Grappa soigne tes hommes un par un. Ils s'en souviendront.");
             }, { disabled: p.money < total ? "pas assez d'argent" : undefined, hint: "une blessure chacun, et un peu de loyauté" }));
           }
           break;
@@ -349,12 +350,12 @@ function gamble(gs: GameState, placeId: string, stake: number): void {
   } else addMoney(gs, -stake, "la roulette");
   if (stake >= 3000 && !gs.flags.profNoticed) {
     gs.flags.profNoticed = true;
-    log(gs, "sys", "Un homme en costume gris t'observe depuis le bar. Les gens du Professore remarquent ceux qui jouent gros.");
+    log(gs, "sys", "Un homme en costume gris t'observe depuis le bar. Les gens du Professeur remarquent ceux qui jouent gros.");
     relFaction(gs, "pastiera", 3);
   }
   if (stake >= 3000 && gs.player.stand === "every_breath" && !gs.secrets.esposito_debiti.known && chance(gs, 0.5)) {
     gs.secrets.esposito_debiti.known = true;
-    log(gs, "sys", "À une table voisine, un souffle que tu connais : le commissaire Esposito. Il perd, et il signe des reconnaissances de dette au Club du Professore.");
+    log(gs, "sys", "À une table voisine, un souffle que tu connais : le commissaire Carbonara. Il perd, et il signe des reconnaissances de dette au Club du Professeur.");
   }
   void p;
 }
@@ -362,7 +363,7 @@ function gamble(gs: GameState, placeId: string, stake: number): void {
 function bankOptions(gs: GameState, placeId: string): Choice[] {
   const out: Choice[] = [];
   const scouted = !!gs.flags.bankScouted;
-  out.push(A(gs, `place:${placeId}:repérer`, "Repérer la Banca del Mezzogiorno", "Lieux", () => {
+  out.push(A(gs, `place:${placeId}:repérer`, "Repérer la Banque du Midi", "Lieux", () => {
     at(gs, placeId);
     const pc = chanceOf(gs, "astuzia", 20);
     if (test(gs, "astuzia", pc).ok) {
@@ -375,7 +376,7 @@ function bankOptions(gs: GameState, placeId: string): Choice[] {
     const it = gs.player.stand === "invisible_touch";
     out.push(A(gs, `place:${placeId}:rapina`, "Braquer la banque", "Lieux", () => {
       at(gs, placeId);
-      const guards = [thug("Le garde Sorrentino", "m", 3, 2, { armed: "pistola", vt: "polizia", lethal: true, ai: "sicario" }), thug("Le garde Mele", "m", 3, 2, { armed: "pistola", vt: "polizia", lethal: true, ai: "sicario" })];
+      const guards = [thug("Le garde Baccalà", "m", 3, 2, { armed: "pistola", vt: "polizia", lethal: true, ai: "sicario" }), thug("Le garde Mele", "m", 3, 2, { armed: "pistola", vt: "polizia", lethal: true, ai: "sicario" })];
       startScene(gs, {
         kind: "fight", title: "Le braquage", place: placeFor(gs, placeId), actors: it ? guards.slice(0, 1) : guards, goal: "banca",
         data: { selfDefense: false, deathEnding: "morte_in_strada" },
@@ -449,7 +450,7 @@ function businessMenu(gs: GameState, id: string): Choice[] | null {
   };
   if (b.protector === "none") {
     out.push(A(gs, `biz:${id}:proteggere`, `Proposer ta protection à ${def.owner}`, G, () => talk(G, "protezione", {}, `${def.owner} te regarde arriver. ${def.poor ? "On voit que l'argent manque ici." : "La boutique marche bien."}`), {
-      disabled: p.rank < 1 ? "il faut être Soldato pour avoir des commerces" : undefined,
+      disabled: p.rank < 1 ? "il faut être Soldat pour avoir des commerces" : undefined,
       hint: "le convaincre ; le menacer marche aussi, mais ça se saura",
     }));
   } else if (b.protector === "player") {
@@ -503,8 +504,8 @@ function businessMenu(gs: GameState, id: string): Choice[] | null {
     const rival = b.protector;
     const capo = capoName(rival);
     out.push(A(gs, `biz:${id}:prendere`, `Convaincre ${def.owner} de passer sous ta protection`, G, () => talk(G, "protezione", { rival }, `${def.owner} baisse la voix. « Je paie déjà ${capo}. Vous le savez. »`), {
-      risk: "danger", disabled: p.rank < 1 ? "il faut être Soldato" : undefined,
-      hint: `prendre un client à ${capo} : ce n'est pas contre le code, mais il se vengera, et le Don compte ta puissance`,
+      risk: "danger", disabled: p.rank < 1 ? "il faut être Soldat" : undefined,
+      hint: `prendre un client à ${capo} : ce n'est pas contre le code, mais il se vengera, et le Boss compte ta puissance`,
     }));
     out.push(A(gs, `biz:${id}:sabotare`, "Saccager la boutique, de nuit", G, () => {
       at(gs, id);
@@ -548,7 +549,7 @@ function recruitMenu(gs: GameState, id: string): Choice[] | null {
   if (!c || c.district !== gs.player.district) return null;
   const out: Choice[] = [];
   const full = activeMembers(gs).length >= squadLimit(gs);
-  const why = gs.player.rank < 1 ? "il faut être Soldato pour avoir des hommes" : full ? `ta bande est pleine (${squadLimit(gs)} au rang de ${RANKS[gs.player.rank]})` : gs.rep.rispetto < c.minRispetto ? `${g(c.sex, "il", "elle")} veut un chef respecté (Rispetto ${c.minRispetto})` : undefined;
+  const why = gs.player.rank < 1 ? "il faut être Soldat pour avoir des hommes" : full ? `ta bande est pleine (${squadLimit(gs)} au rang de ${RANKS[gs.player.rank]})` : gs.rep.rispetto < c.minRispetto ? `${g(c.sex, "il", "elle")} veut un chef respecté (Respect ${c.minRispetto})` : undefined;
   const pc = recruitChance(gs, c, false);
   const pg = recruitChance(gs, c, true);
   const gen = Math.round(c.askPay * 1.5);
@@ -566,7 +567,7 @@ function recruitMenu(gs: GameState, id: string): Choice[] | null {
     }, { hint: "gratuit" }));
   }
   out.push(C(`rec:${id}:caratteristiche`, "Le jauger", c.name, () => {
-    log(gs, "sys", `${c.name} — Forza ${c.forza}, Astuzia ${c.astuzia}, Carisma ${c.carisma}${c.traits.length ? ` ; ${c.traits.join(", ")}` : ""}. Demande ${money(c.askPay)} par semaine.`);
+    log(gs, "sys", `${c.name} — Force ${c.forza}, Ruse ${c.astuzia}, Charisme ${c.carisma}${c.traits.length ? ` ; ${traitNames(c.traits)}` : ""}. Demande ${money(c.askPay)} par semaine.`);
   }));
   out.push(back(gs));
   return out;
@@ -595,7 +596,7 @@ function squadMenu(gs: GameState): Choice[] {
   for (const m of list) {
     const st = m.status === "arrestato" ? " — en prison" : ` — ${taskLabel(m)}`;
     out.push(C(`mem:${m.id}`, `${m.name}${m.sworn ? " ✠" : ""}${st} (loyauté ${m.lealta}${m.ferite ? `, blessé ${m.ferite}` : ""})`, "Ta bande", () => {
-      log(gs, "sys", `${m.name} — Forza ${m.forza}, Astuzia ${m.astuzia}, Carisma ${m.carisma}. ${m.traits.join(", ") || "sans signe particulier"}. Loyauté ${m.lealta}, ambition ${m.ambizione}. Payé ${money(m.pay)}/sem.${m.stand ? ` Stand : ${m.stand}.` : ""} ${m.bio}`);
+      log(gs, "sys", `${m.name} — Force ${m.forza}, Ruse ${m.astuzia}, Charisme ${m.carisma}. ${traitNames(m.traits) || "sans signe particulier"}. Loyauté ${m.lealta}, ambition ${m.ambizione}. Payé ${money(m.pay)}/sem.${m.stand ? ` Stand : ${STAND[m.stand]?.name ?? m.stand}.` : ""} ${m.bio}`);
       open(gs, `mem:${m.id}`);
     }));
   }
@@ -710,7 +711,7 @@ function rumorsMenu(gs: GameState): Choice[] {
   const list = hotDeeds(gs).slice(0, 12);
   for (const d of list) {
     const n = d.knownBy.filter((k) => k !== "player").length;
-    const don = d.knownBy.includes("don") ? " · le Don le sait" : "";
+    const don = d.knownBy.includes("don") ? " · le Boss le sait" : "";
     const pol = d.knownBy.includes("police") ? " · la police le sait" : "";
     out.push(C(`rum:${d.id}`, `Tu as ${d.text} (${n} au courant${don}${pol}${d.evidence ? ` · ${d.evidence} preuve${d.evidence > 1 ? "s" : ""}` : ""})`, "Tes actes", () => {
       const known = d.revealed.filter((k) => d.knownBy.includes(k) && k !== "player");
@@ -826,7 +827,7 @@ function rumorMenu(gs: GameState, id: string): Choice[] | null {
         if (test(gs, "astuzia", pc).ok) {
           d.covered = Math.min(0.95, d.covered + 0.5);
           gs.factions[f].favor = Math.max(0, gs.factions[f].favor - 10);
-          log(gs, "gain", `On murmure que c'étaient ${FACTION_NAME[f]}. Le Don regarde ailleurs — vers eux.`);
+          log(gs, "gain", `On murmure que c'étaient ${FACTION_NAME[f]}. Le Boss regarde ailleurs — vers eux.`);
           commitDeed(gs, { kind: "falsa_prova", text: `fait accuser ${FACTION_NAME[f]} à ta place`, rule: "omerta", severity: 2, district: d.district, witnesses: [], evidence: 0, quiet: true });
         } else {
           log(gs, "loss", "Ta fausse piste ne tient pas. Et maintenant, ils savent que tu mens.");
@@ -1013,7 +1014,7 @@ function standCityOptions(gs: GameState): Choice[] {
       gainXp(gs, "sangue", 2);
       gainXp(gs, "forza", 1);
       narr(gs, "Le pavé devient glace sous tes pieds, puis redevient pierre. Encore. Encore.");
-    }, { hint: "expérience : Sangue, Forza" }));
+    }, { hint: "expérience : Sang-froid, Force" }));
   }
   if (p.stand === "brothers_in_arms" && p.brothers.length) {
     out.push(A(gs, "stand:riunire", "Réunir tes frères", "Stand", () => {
@@ -1029,12 +1030,12 @@ function standCityOptions(gs: GameState): Choice[] {
 
 /** Ce qu'on peut entendre dans chaque quartier, si on sait écouter. */
 const DISTRICT_SECRET: Partial<Record<DistrictId, { id: string; text: string; when: (gs: GameState) => boolean }>> = {
-  chiaia: { id: "nicola_spaccio", text: "Dans une boîte du lungomare, Nicola vend de la cocaïne aux fils de bonne famille.", when: (gs) => !isDaylight(gs.phase) },
-  porto: { id: "limoncello_conti", text: "Dans l'entrepôt 7, deux registres : un pour le Don, un pour Limoncello.", when: () => true },
-  sanita: { id: "struffoli_sanita", text: "Une mère pleure dans un basso : Struffoli lui prend la moitié de ce qu'elle gagne.", when: () => true },
-  vomero: { id: "pastiera_complotto", text: "À Sant'Elmo, des hommes parlent bas d'un « garçon blond qui ne restera pas toujours Don » et d'une flèche.", when: (gs) => gs.day >= 12 },
-  quartieri: { id: "baba_droga", text: "Dans l'arrière-salle, Babà compte de l'argent qui ne vient pas du pizzo.", when: () => true },
-  toledo: { id: "esposito_debiti", text: "Au commissariat, le commissaire Esposito supplie au téléphone qu'on lui laisse un mois de plus.", when: (gs) => isDaylight(gs.phase) },
+  chiaia: { id: "nicola_spaccio", text: "Dans une boîte du lungomare, Rhum vend de la cocaïne aux fils de bonne famille.", when: (gs) => !isDaylight(gs.phase) },
+  porto: { id: "limoncello_conti", text: "Dans l'entrepôt 7, deux registres : un pour le Boss, un pour Limoncello.", when: () => true },
+  sanita: { id: "struffoli_sanita", text: "Une mère pleure dans un rez-de-chaussée : Struffoli lui prend la moitié de ce qu'elle gagne.", when: () => true },
+  vomero: { id: "pastiera_complotto", text: "À Sant'Elmo, des hommes parlent bas d'un « garçon blond qui ne restera pas toujours Boss » et d'une flèche.", when: (gs) => gs.day >= 12 },
+  quartieri: { id: "baba_droga", text: "Dans l'arrière-salle, Babà compte de l'argent qui ne vient pas de la protection.", when: () => true },
+  toledo: { id: "esposito_debiti", text: "Au commissariat, le commissaire Carbonara supplie au téléphone qu'on lui laisse un mois de plus.", when: (gs) => isDaylight(gs.phase) },
 };
 
 // ---------------------------------------------------------------- Passione
@@ -1045,12 +1046,12 @@ function passioneMenu(gs: GameState): Choice[] {
   const G = "Passione";
   const condemned = gs.don.fugo === "condanna" || gs.don.fugo === "caccia";
   const lastAud = Number(gs.flags.audienceDay ?? -99);
-  out.push(A(gs, "pass:udienza", "Demander une audience au Don (par Mista)", G, () => {
+  out.push(A(gs, "pass:udienza", "Demander une audience au Boss (par Mista)", G, () => {
     gs.flags.audienceDay = gs.day;
     open(gs, null);
     pushEvent(gs, "udienza");
   }, {
-    disabled: condemned ? "on ne reçoit pas un condamné" : gs.rep.favore < 50 && p.rank < 2 ? "il faut que le Don te connaisse (Faveur 50 ou Caposquadra)" : gs.day - lastAud < 7 ? "une audience par semaine au plus" : undefined,
+    disabled: condemned ? "on ne reçoit pas un condamné" : gs.rep.favore < 50 && p.rank < 2 ? "il faut que le Boss te connaisse (Faveur 50 ou Chef d'équipe)" : gs.day - lastAud < 7 ? "une audience par semaine au plus" : undefined,
     hint: "parler à Giorno en personne",
   }));
   const canBuy = p.rank === 2;
@@ -1061,12 +1062,12 @@ function passioneMenu(gs: GameState): Choice[] {
     gs.flags.capoOf = "vertice";
     addRep(gs, "sospetto", 6, "on se demande d'où vient tant d'argent");
   }, {
-    disabled: !canBuy ? (p.rank < 2 ? "il faut d'abord être Caposquadra" : "tu es déjà Capo") : p.money < 80000 ? `il te manque ${money(80000 - p.money)}` : gs.rep.rispetto < 50 ? "Rispetto 50 requis" : gs.rep.favore < 50 ? "Faveur 50 requise" : gs.don.fugo !== "nessuno" ? "pas tant qu'on te surveille" : undefined,
+    disabled: !canBuy ? (p.rank < 2 ? "il faut d'abord être Chef d'équipe" : "tu es déjà Capo") : p.money < 80000 ? `il te manque ${money(80000 - p.money)}` : gs.rep.rispetto < 50 ? "Respect 50 requis" : gs.rep.favore < 50 ? "Faveur 50 requise" : gs.don.fugo !== "nessuno" ? "pas tant qu'on te surveille" : undefined,
     hint: "le grade de Capo s'achète, comme du temps de Bucciarati",
   }));
   for (const s of Object.values(gs.secrets)) {
     if (!s.known || s.exposed) continue;
-    if (s.id !== "esposito_debiti") out.push(A(gs, `pass:denuncia:${s.id}`, `Faire remonter au Don : ${SECRET_LABEL[s.id] ?? s.id}`, G, () => {
+    if (s.id !== "esposito_debiti") out.push(A(gs, `pass:denuncia:${s.id}`, `Faire remonter au Boss : ${SECRET_LABEL[s.id] ?? s.id}`, G, () => {
       open(gs, null);
       if (p.rank < 2 && gs.don.fugo !== "osservato") {
         if (!test(gs, "carisma", chanceOf(gs, "carisma", 10)).ok) {
@@ -1076,18 +1077,18 @@ function passioneMenu(gs: GameState): Choice[] {
         }
       }
       denounce(gs, s.id);
-    }, { chance: p.rank < 2 && gs.don.fugo !== "osservato" ? chanceOf(gs, "carisma", 10) : undefined, hint: p.rank >= 2 || gs.don.fugo === "osservato" ? "Murolo transmettra" : "un soldat n'a pas l'oreille du Don" }));
+    }, { chance: p.rank < 2 && gs.don.fugo !== "osservato" ? chanceOf(gs, "carisma", 10) : undefined, hint: p.rank >= 2 || gs.don.fugo === "osservato" ? "Murolo transmettra" : "un soldat n'a pas l'oreille du Boss" }));
     if (s.id === "esposito_debiti" && !gs.flags.espositoOwned) {
-      out.push(A(gs, "pass:ricatto_esposito", "Faire chanter le commissaire Esposito", G, () => {
+      out.push(A(gs, "pass:ricatto_esposito", "Faire chanter le commissaire Carbonara", G, () => {
         open(gs, null);
         gs.flags.espositoOwned = true;
         gs.flags.espositoPaid = 9999;
         s.usedForBlackmail = true;
         addRep(gs, "calore", -15, "la police regarde ailleurs");
-        commitDeed(gs, { kind: "corruzione", text: "fait chanter le commissaire Esposito", district: "toledo", witnesses: ["esposito"], evidence: 1 });
+        commitDeed(gs, { kind: "corruzione", text: "fait chanter le commissaire Carbonara", district: "toledo", witnesses: ["esposito"], evidence: 1 });
         relNpc(gs, "esposito", -40);
         relFaction(gs, "pastiera", -10);
-      }, { risk: "danger", hint: "plus de descentes ; le Professore n'aimera pas qu'on touche à son débiteur" }));
+      }, { risk: "danger", hint: "plus de descentes ; le Professeur n'aimera pas qu'on touche à son débiteur" }));
     }
     if (s.about !== "esposito" && !s.usedForBlackmail && gs.factions[s.about]?.alive) {
       const f = s.about as FactionId;
@@ -1118,3 +1119,7 @@ void g;
 void streetPlace;
 void placeDef;
 void RANKS;
+
+function traitNames(ids: string[]): string {
+  return ids.map((id) => TRAITS.find((t) => t.id === id)?.name ?? id).join(", ");
+}

@@ -367,7 +367,7 @@ function fugoIntent(gs: GameState, s: SceneState, a: SceneActor): SceneActor["in
   const sheilaNear = s.actors.some((x) => x.npcId === "sheila" && !isOut(x) && x.zone === "vicino") || !!s.data.hostage;
   const sun = s.place.light === "sole" || s.fire > 0;
   if (anger >= 70 && !hasStatus(a, "calmo") && chance(gs, 0.35)) {
-    return { kind: "count", text: "Fugo ferme les yeux et compte à voix basse : « Uno… due… tre… »" };
+    return { kind: "count", text: "Fugo ferme les yeux et compte à voix basse : « Un… deux… trois… »" };
   }
   if (p.hidden > 0) return { kind: "wait", text: "Fugo scrute la pièce, immobile" };
   if (a.zone !== "vicino" && !(anger >= 60 && caps > 0 && !sheilaNear && !sun)) {
@@ -839,7 +839,7 @@ function talkOptions(gs: GameState, s: SceneState, out: Choice[]): void {
     }), { chance: pf, hint: "fait baisser la tension" }));
   }
   if (p.stand === "every_breath" && !listened) {
-    out.push(C("sc:listen", "Ascoltare il respiro", "Stand", () => {
+    out.push(C("sc:listen", "Écouter le souffle", "Stand", () => {
       s.data.listened = true;
       const fear = gs.npcs[t.npcId ?? ""]?.fear ?? 0;
       log(gs, "narr", `Tu écoutes le souffle de ${t.name}. ${fear > 40 ? "Il a peur de toi." : s.tension > 50 ? "Il est tendu, prêt à exploser." : "Il est calme."} Il lui faudrait ${Math.max(0, t.resist - t.persuasion)} de persuasion encore.${s.data.truthHint ? ` ${s.data.truthHint}` : ""}`);
@@ -1048,7 +1048,7 @@ function standFightOptions(gs: GameState, s: SceneState, out: Choice[]): void {
         }
       }
       if (act.length) {
-        out.push(C("sc:stand:suolo", "Smooth Criminal — Senza attrito : le sol", "Stand", () => beat(gs, () => {
+        out.push(C("sc:stand:suolo", "Smooth Criminal — Sans friction : le sol", "Stand", () => beat(gs, () => {
           spend(gs, 2);
           s.floorSlick = 2;
           narr(gs, "Le sol perd tout frottement. Le premier qui bouge tombe.");
@@ -1123,7 +1123,7 @@ function standFightOptions(gs: GameState, s: SceneState, out: Choice[]): void {
     case "brothers_in_arms": {
       const bros = brothersPresent(gs, s);
       if (act.length && bros.length && !hasStatus(p, "scudo")) {
-        out.push(C("sc:stand:scudo", `Brothers in Arms — Scudo fraterno (${bros.length} frère${bros.length > 1 ? "s" : ""})`, "Stand", () => beat(gs, () => {
+        out.push(C("sc:stand:scudo", `Brothers in Arms — Bouclier fraternel (${bros.length} frère${bros.length > 1 ? "s" : ""})`, "Stand", () => beat(gs, () => {
           spend(gs, 1);
           setStatus(p, "scudo");
           narr(gs, "Le serment s'étend sur toi comme un bouclier.");

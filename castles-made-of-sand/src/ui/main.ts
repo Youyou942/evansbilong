@@ -288,7 +288,7 @@ function buildSetup(): void {
     try {
       gs = newGame({
         seed,
-        name: String(f.get("name") ?? "").trim() || "Tonio",
+        name: String(f.get("name") ?? "").trim() || "Gnocchi",
         sex: f.get("sex") === "f" ? "f" : "m",
         background: String(f.get("bg") ?? BACKGROUNDS[0].id),
         stand: String(f.get("stand") ?? PLAYABLE_STANDS[0].id),
@@ -529,8 +529,8 @@ function openCarnet(): void {
     rep.append(row);
   }
   body.append(rep);
-  body.append(section("Ce que voit le Don", V.threatLines(gs)));
-  body.append(section("Incarichi", V.jobLines(gs)));
+  body.append(section("Ce que voit le Boss", V.threatLines(gs)));
+  body.append(section("Missions", V.jobLines(gs)));
   body.append(section("Ta bande", V.squadLines(gs)));
   body.append(section("Tes commerces", V.businessLines(gs)));
   body.append(section("Ce qu'on sait de toi", V.deedLines(gs)));

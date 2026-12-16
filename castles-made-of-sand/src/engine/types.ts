@@ -3,7 +3,7 @@
 
 export type Phase = 0 | 1 | 2 | 3; // Mattina, Pomeriggio, Sera, Notte
 export type Attr = "forza" | "astuzia" | "carisma" | "sangue";
-export type Rank = 0 | 1 | 2 | 3 | 4; // Recluta, Soldato, Caposquadra, Capo, Consigliere
+export type Rank = 0 | 1 | 2 | 3 | 4; // Recrue, Soldat, Chef d'équipe, Capo, Conseiller
 export type Sex = "m" | "f";
 
 export type DistrictId =
@@ -214,7 +214,7 @@ export interface FactionState {
   id: FactionId;
   strength: number; // hommes et moyens, 0..100
   money: number;
-  favor: number; // faveur du Don, 0..100
+  favor: number; // faveur du Boss, 0..100
   rel: number; // envers le joueur, -100..100
   alive: boolean; // le capo est-il en place
   heat: number;
@@ -249,7 +249,7 @@ export interface Secret {
   id: string;
   about: string; // faction ou npc
   known: boolean;
-  exposed: boolean; // révélé au Don
+  exposed: boolean; // révélé au Boss
   usedForBlackmail: boolean;
 }
 
@@ -357,7 +357,7 @@ export interface PendingEvent {
   data: Record<string, string | number | boolean>;
 }
 
-// ---------------------------------------------------------------- le Don et Fugo
+// ---------------------------------------------------------------- le Boss et Fugo
 
 export type FugoArc = "nessuno" | "osservato" | "verifica" | "condanna" | "caccia" | "risolto";
 

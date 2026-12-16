@@ -1,4 +1,4 @@
-// Le Don et Fugo (bible §5.5 et §5.6). Giorno juge par ce qui lui arrive :
+// Le Boss et Fugo (bible §5.5 et §5.6). Giorno juge par ce qui lui arrive :
 // soupçon et menace mènent à la surveillance de Murolo, à la verifica de Fugo,
 // puis à la condanna. Fugo n'est pas un monstre ; Purple Haze, si.
 
@@ -33,17 +33,17 @@ export function donCouncil(gs: GameState): void {
   const d = gs.don;
   d.lastCouncilDay = gs.day;
   if (d.fugo === "condanna" || d.fugo === "caccia" || d.fugo === "verifica") return;
-  // Le Don a d'autres soucis : une semaine sans rien de neuf sur toi, et le soupçon retombe.
+  // Le Boss a d'autres soucis : une semaine sans rien de neuf sur toi, et le soupçon retombe.
   const heard = Number(gs.flags.donHeardDay ?? -99);
   const quiet = gs.day - heard >= 7;
   addRep(gs, "sospetto", quiet ? -6 : -2, quiet ? "une semaine sans qu'on parle de toi en haut" : "", !quiet);
-  // Les capi se plaignent au Don de celui qui leur prend leurs commerces.
+  // Les capi se plaignent au Boss de celui qui leur prend leurs commerces.
   const poached = gs.deeds.filter((x) => x.kind === "sabotaggio" && !x.rule && x.actor === "player" && gs.day - x.day < 7).length;
-  if (poached >= 2) addRep(gs, "sospetto", 4 * (poached - 1), "les capi se plaignent de toi au Don");
+  if (poached >= 2) addRep(gs, "sospetto", 4 * (poached - 1), "les capi se plaignent de toi au Boss");
   const threat = minaccia(gs);
   const s = gs.rep.sospetto;
   const proof = !!gs.flags.donProof;
-  // Celui qui a dit non au Don et grossit encore : on ne discute plus.
+  // Celui qui a dit non au Boss et grossit encore : on ne discute plus.
   if (gs.flags.ultimatum && threat >= 50 && gs.day - Number(gs.flags.ultimatum) <= 30) {
     startCondanna(gs, "Tu as refusé de plier, et tu as continué à grossir.");
     return;
@@ -224,7 +224,7 @@ export function startFugoFight(gs: GameState, place?: string): void {
     goal: "fugo_condanna",
     data: { deathEnding: "esecuzione", noShame: true, selfDefense: true, spareCounts: true },
     intro: withSheila
-      ? "Fugo entre, ajuste ses gants. Sheila E reste en retrait, les bras croisés. « Je suis désolé. Vraiment. Le Don a tranché. » Derrière lui, Purple Haze bave et grogne."
+      ? "Fugo entre, ajuste ses gants. Sheila E reste en retrait, les bras croisés. « Je suis désolé. Vraiment. Le Boss a tranché. » Derrière lui, Purple Haze bave et grogne."
       : "Fugo est là, seul, poli, livide. « Je vais faire vite. C'est la seule gentillesse que je peux vous offrir. » Purple Haze apparaît derrière lui, les poings chargés de capsules.",
   });
 }
@@ -237,7 +237,7 @@ registerGoal({
     if (!fugo) return;
     if (s.outcome === "morte" || s.outcome === "sconfitta") return;
     if (s.outcome === "pietà") {
-      endGame(gs, "esilio", "Fugo a baissé les poings. « Partez ce soir. Je dirai au Don que vous êtes mort en mer. » Tu n'as jamais su s'il l'a vraiment dit.");
+      endGame(gs, "esilio", "Fugo a baissé les poings. « Partez ce soir. Je dirai au Boss que vous êtes mort en mer. » Tu n'as jamais su s'il l'a vraiment dit.");
       return;
     }
     if (s.outcome === "fuga") {
@@ -259,7 +259,7 @@ registerGoal({
       if (gs.npcs.fugo) gs.npcs.fugo.alive = false;
       addRep(gs, "rispetto", 20, "tu as tué Pannacotta Fugo");
       addRep(gs, "paura", 20, "");
-      log(gs, "warn", "Tu as tué l'épée du Don. Mista viendra. Personne n'a jamais échappé à Mista.");
+      log(gs, "warn", "Tu as tué l'épée du Boss. Mista viendra. Personne n'a jamais échappé à Mista.");
       return;
     }
     if (fugo.fate === "risparmiato" || fugo.surrendered) {
@@ -302,7 +302,7 @@ export function startMistaFight(gs: GameState): void {
     actors: [mista],
     goal: "mista_caccia",
     data: { deathEnding: "esecuzione_mista", noShame: true, selfDefense: true, trapped: 1 },
-    intro: "« Ehi. » Mista est assis sur un muret, le revolver posé sur le genou. Six petites créatures se disputent sur son épaule. « Rien de personnel. Tu as tué un ami. »",
+    intro: "« Hé. » Mista est assis sur un muret, le revolver posé sur le genou. Six petites créatures se disputent sur son épaule. « Rien de personnel. Tu as tué un ami. »",
   });
 }
 
