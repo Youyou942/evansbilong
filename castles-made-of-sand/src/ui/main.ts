@@ -277,7 +277,7 @@ function buildSetup(): void {
     r.value = b.id;
     if (i === 0) r.checked = true;
     const t = el("div");
-    t.append(el("b", "", b.name), el("span", "", `${b.desc} ${b.perk} Le danger : ${b.danger}`));
+    t.append(el("b", "", b.name), el("span", "", `${b.desc} ${b.perk} Le danger : ${b.danger.charAt(0).toLowerCase()}${b.danger.slice(1)}`));
     l.append(r, t);
     br.append(l);
   });
@@ -337,6 +337,7 @@ function enterGame(): void {
   $("start").hidden = true;
   $("game").hidden = false;
   $("b-carnet").hidden = false;
+  $("b-org").hidden = false;
   $("b-save").hidden = false;
   render();
   persist();
@@ -504,6 +505,7 @@ function restart(): void {
   $("game").hidden = true;
   $("start").hidden = false;
   $("b-carnet").hidden = true;
+  $("b-org").hidden = true;
   $("b-save").hidden = true;
   $("resume").textContent = "";
   $("status").textContent = "";
@@ -556,6 +558,55 @@ function openCarnet(): void {
   ($("carnet") as HTMLDialogElement).showModal();
 }
 
+// ---------------------------------------------------------------- l'organigramme
+
+function initials(name: string): string {
+  const words = name.replace(/\(.*\)/, "").replace(/,.*/, "").split(/\s+/).filter((w) => /^[A-ZÀ-Ý]/.test(w));
+  return (words.length >= 2 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? name).slice(0, 2)).toUpperCase();
+}
+
+function orgCard(c: V.OrgCard): HTMLElement {
+  const card = el("div", `card lv${c.level}${c.status !== "vivant" ? " gone" : ""}${c.you ? " you" : ""}`);
+  const face = el("div", "face", c.level === 2 ? initials(c.name) : "?");
+  face.setAttribute("aria-hidden", "true");
+  const txt = el("div", "who");
+  txt.append(el("b", "", c.name));
+  const meta = [c.role, c.status === "mort" ? "mort" : c.status === "disparu" ? "disparu" : ""].filter(Boolean).join(" · ");
+  txt.append(el("span", "role", meta));
+  if (c.stand) txt.append(el("span", "stand", `「${c.stand}」`));
+  txt.append(el("span", "note", c.level === 2 ? c.note : `On t'en a parlé : ${c.note}`));
+  card.append(face, txt);
+  return card;
+}
+
+function orgNode(n: V.OrgNode): HTMLElement {
+  const li = el("li");
+  const box = el("div", "team");
+  box.append(el("h3", "", n.name), el("p", "muted", n.desc));
+  const grid = el("div", "cards");
+  for (const c of n.cards) grid.append(orgCard(c));
+  if (n.cards.length) box.append(grid);
+  li.append(box);
+  if (n.children.length) {
+    const ul = el("ul");
+    for (const c of n.children) ul.append(orgNode(c));
+    li.append(ul);
+  }
+  return li;
+}
+
+function openOrg(): void {
+  if (!gs) return;
+  const body = $("org-body");
+  body.textContent = "";
+  const { known, total } = V.orgCount(gs);
+  $("org-count").textContent = `${known} noms sur ${total} découverts. Ceux qu'on t'a seulement cités n'ont pas de visage ; parle aux gens (« Parle-moi de la famille ») pour en apprendre davantage.`;
+  const ul = el("ul", "tree");
+  for (const n of V.orgTree(gs)) ul.append(orgNode(n));
+  body.append(ul);
+  ($("org") as HTMLDialogElement).showModal();
+}
+
 // ---------------------------------------------------------------- boîte de sauvegarde
 
 let newArmed = false;
@@ -591,6 +642,7 @@ function openSave(): void {
 
 function wireDialogs(): void {
   $("b-carnet").addEventListener("click", openCarnet);
+  $("b-org").addEventListener("click", openOrg);
   $("b-save").addEventListener("click", openSave);
   $("b-copy").addEventListener("click", async () => {
     if (!gs) return;

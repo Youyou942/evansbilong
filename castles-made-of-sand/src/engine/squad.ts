@@ -1,5 +1,6 @@
 // La bande (bible §5.7) : recrues, tâches de nuit, loyauté, trahisons.
 
+import { memberTells } from "./org.ts";
 import { BUSINESS } from "../content/businesses.ts";
 import { DISTRICT, NAPLES } from "../content/districts.ts";
 import { GEN_BIOS, GEN_TRAITS, RECRUITS, SURNAMES } from "../content/recruits.ts";
@@ -102,6 +103,7 @@ export function makeMember(gs: GameState, c: Candidate, pay: number): Member {
     bio: c.bio,
   };
   gs.members.push(m);
+  memberTells(gs, m.traits);
   gs.candidates = gs.candidates.filter((x) => x.id !== c.id);
   if (RECRUITS.some((r) => r.id === c.id)) gs.flags[`rec_${c.id}`] = true;
   return m;

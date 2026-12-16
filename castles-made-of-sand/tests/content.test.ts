@@ -96,3 +96,25 @@ test("chaque secret a un texte et un nom", () => {
     assert.ok(SECRET_LABEL[id], `nom : ${id}`);
   }
 });
+
+test("organigramme : chaque source et chaque personnage existent, et rien d'inconnu n'est montré", async () => {
+  const { ORG, ORG_TEAMS } = await import("../src/content/org.ts");
+  const { NPC } = await import("../src/content/npcs.ts");
+  const { BACKGROUNDS } = await import("../src/content/backgrounds.ts");
+  const { TRAITS } = await import("../src/content/recruits.ts");
+  const { BRANCHES } = await import("../src/content/branches.ts");
+  const { orgTree } = await import("../src/engine/view.ts");
+  const tags = new Set(["*", "passione", "civili", ...Object.keys(NPC), ...BACKGROUNDS.map((b) => b.id), ...TRAITS.map((t) => t.id)]);
+  for (const e of ORG) {
+    assert.ok(ORG_TEAMS.some((t) => t.id === e.team), `équipe : ${e.team}`);
+    if (e.npc) assert.ok(NPC[e.npc], `personnage : ${e.npc}`);
+    for (const t of e.told) assert.ok(tags.has(t), `source inconnue pour ${e.id} : ${t}`);
+  }
+  for (const b of BRANCHES) {
+    const gs = newGame({ seed: 3, name: "T", sex: "f", background: "studente", stand: "every_breath", branch: b.id });
+    const names = JSON.stringify(orgTree(gs));
+    assert.ok(names.includes("Giorno Giovanna"), "tout le monde connaît le Boss");
+    assert.ok(names.includes("(toi)"), `le joueur figure dans son équipe (${b.id})`);
+    assert.ok(!names.includes("Carne"), "un inconnu n'apparaît pas");
+  }
+});

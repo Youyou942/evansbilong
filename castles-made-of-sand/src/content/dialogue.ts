@@ -15,6 +15,7 @@ import { activeMembers, districtName, factionBusinesses, knowerName, memberById,
 import { BUSINESS } from "./businesses.ts";
 import { promote } from "./events.ts";
 import { NPC } from "./npcs.ts";
+import { hear, tellableBy } from "../engine/org.ts";
 
 interface Topic {
   id: string;
@@ -72,6 +73,25 @@ topic({
     lines.push("« La lire est morte, et les prix ont doublé. Voilà la nouvelle. »");
     npcSays(gs, t, pick(gs, lines));
     if (lines.length > 1 && chance(gs, 0.5)) npcSays(gs, t, lines[0]);
+  },
+  repeat: true,
+});
+
+topic({
+  id: "famille",
+  npc: "*",
+  label: "« Parle-moi de la famille. Qui est qui ? »",
+  when: (gs, s) => {
+    const id = s.actors[1]?.npcId;
+    return !!id && (NPC[id]?.talk ?? 0) >= 0.2 && tellableBy(gs, id).length > 0 && (gs.npcs[id]?.rel ?? 0) > -30;
+  },
+  run: (gs, s, t) => {
+    const list = tellableBy(gs, t.npcId!).slice(0, 2);
+    for (const e of list) {
+      const dead = e.status === "mort" || (e.npc && gs.npcs[e.npc] && !gs.npcs[e.npc].alive);
+      npcSays(gs, t, `« ${e.name} ? ${e.note}${dead && e.status !== "mort" ? " Mort, maintenant." : ""} »`);
+      hear(gs, e.id);
+    }
   },
   repeat: true,
 });
@@ -420,7 +440,7 @@ topic({
   label: "« Comment Fugo a-t-il eu l'équipe de Kocaqi ? »",
   run: (gs, s, t) => {
     npcSays(gs, t, "« Il était des leurs, avant. Il a hésité, à Venise, quand Bucciarati a trahi Diavolo. Pour se faire pardonner, Giorno l'a envoyé contre nous. Il a tué Kocaqi, Volpe, Angelica. Tous. » Il remonte ses lunettes. « Un homme qui a quelque chose à prouver, c'est le pire ennemi qu'on puisse avoir. »");
-    for (const id of ["kocaqi", "volpe", "angelica"]) gs.known[id] = Math.max(gs.known[id] ?? 0, 1);
+    for (const id of ["kocaqi", "volpe", "angelica"]) hear(gs, id);
   },
 });
 

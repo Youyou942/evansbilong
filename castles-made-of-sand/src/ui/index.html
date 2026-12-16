@@ -13,6 +13,7 @@
   <div id="status" aria-live="polite"></div>
   <nav id="tools">
     <button id="b-carnet" type="button" hidden>Carnet</button>
+    <button id="b-org" type="button" hidden>Passione</button>
     <button id="b-save" type="button" hidden>Sauvegarde</button>
     <claude-share></claude-share>
   </nav>
@@ -63,6 +64,12 @@
 <dialog id="carnet">
   <form method="dialog" class="dhead"><h2>Carnet</h2><button type="submit">Fermer</button></form>
   <div id="carnet-body"></div>
+</dialog>
+
+<dialog id="org" class="wide">
+  <form method="dialog" class="dhead"><h2>L'organigramme de Passione</h2><button type="submit">Fermer</button></form>
+  <p class="muted" id="org-count"></p>
+  <div id="org-body"></div>
 </dialog>
 
 <dialog id="savebox">

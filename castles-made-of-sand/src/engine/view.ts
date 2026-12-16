@@ -6,6 +6,8 @@ import { DISTRICT } from "../content/districts.ts";
 import { NPC } from "../content/npcs.ts";
 import { STAND } from "../content/stands.ts";
 import { SECRET_LABEL } from "../content/events.ts";
+import { ORG, ORG_TEAMS } from "../content/org.ts";
+import { knowLevel } from "./org.ts";
 import { hotDeeds } from "./deeds.ts";
 import { weeklyYield } from "./economy.ts";
 import { ENDING } from "./endings.ts";
@@ -224,4 +226,57 @@ export function summaryLines(gs: GameState): string[] {
     `Missions réussies : ${p.jobsDone} · morts sur la conscience : ${p.kills} · innocents blessés : ${p.civiliansHarmed}`,
     `Respect ${gs.rep.rispetto} · Honneur ${gs.rep.onore} · Peur ${gs.rep.paura} · Faveur du Boss ${gs.rep.favore}`,
   ];
+}
+
+// ---------------------------------------------------------------- l'organigramme
+
+export interface OrgCard {
+  name: string;
+  role: string;
+  stand?: string;
+  status: "vivant" | "mort" | "disparu";
+  level: 1 | 2;
+  note: string;
+  you?: boolean;
+}
+
+export interface OrgNode {
+  id: string;
+  name: string;
+  desc: string;
+  cards: OrgCard[];
+  children: OrgNode[];
+}
+
+const PLAYER_TEAM: Record<string, string> = { quartiere: "baba", porto: "limoncello", squadra: "squadra", droga: "cellule" };
+
+/** L'arbre de Passione tel que le joueur le connaît : rien de ce qu'il n'a pas découvert. */
+export function orgTree(gs: GameState): OrgNode[] {
+  const cardsOf = (team: string): OrgCard[] => {
+    const out: OrgCard[] = [];
+    for (const e of ORG) {
+      if (e.team !== team) continue;
+      const k = knowLevel(gs, e);
+      if (!k) continue;
+      const dead = e.npc && gs.npcs[e.npc] && !gs.npcs[e.npc].alive;
+      out.push({ name: e.name, role: e.role, stand: k === 2 ? e.stand : undefined, status: dead ? "mort" : e.status, level: k as 1 | 2, note: e.note });
+    }
+    let myTeam = PLAYER_TEAM[gs.player.branch] ?? "baba";
+    if (gs.flags.repenti) myTeam = "struffoli";
+    if (team === myTeam) {
+      const men = activeMembers(gs).map((m) => m.name);
+      out.push({ name: `${gs.player.name} (toi)`, role: RANKS[gs.player.rank].toLowerCase(), stand: STAND[gs.player.stand]?.name, status: "vivant", level: 2, note: men.length ? `Ta bande : ${men.join(", ")}.` : "Pas encore de bande.", you: true });
+    }
+    return out;
+  };
+  const build = (parent: string | null): OrgNode[] =>
+    ORG_TEAMS.filter((t) => t.parent === parent)
+      .map((t) => ({ id: t.id, name: t.name, desc: t.desc, cards: cardsOf(t.id), children: build(t.id) }))
+      .filter((n) => n.cards.length || n.children.length);
+  return build(null);
+}
+
+/** Combien de noms découverts sur combien. */
+export function orgCount(gs: GameState): { known: number; total: number } {
+  return { known: ORG.filter((e) => knowLevel(gs, e) > 0).length, total: ORG.length };
 }

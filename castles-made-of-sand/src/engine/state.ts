@@ -8,6 +8,7 @@ import { STAND } from "../content/stands.ts";
 import { seedFrom } from "./rng.ts";
 import type { FactionId, FactionState, GameState, Sex } from "./types.ts";
 import { updateLocations } from "./world.ts";
+import { initialKnowledge } from "./org.ts";
 
 export const SAVE_VERSION = 1;
 
@@ -139,6 +140,7 @@ export function newGame(setup: Setup): GameState {
   for (const [id, v] of Object.entries(br.rel ?? {})) if (gs.npcs[id]) gs.npcs[id].rel += v;
   if (br.flag) gs.flags[br.flag] = true;
   gs.factions[br.capo].rel += 20;
+  initialKnowledge(gs);
   updateLocations(gs);
   return gs;
 }
@@ -150,5 +152,8 @@ export function migrate(gs: GameState): void {
   for (const n of NPCS) {
     if (!gs.npcs[n.id]) gs.npcs[n.id] = { id: n.id, alive: true, district: null, rel: 0, fear: 0, silencedUntil: 0, status: [], met: false, memory: [] };
   }
-  if (!gs.known) gs.known = {};
+  if (!gs.known) {
+    gs.known = {};
+    initialKnowledge(gs);
+  }
 }
