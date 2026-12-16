@@ -6,7 +6,7 @@ import { cheatTribute, payTribute, skipTribute, tributeTarget } from "../engine/
 import { endGame } from "../engine/endings.ts";
 import { pushEvent, registerEvent, type EventChoice } from "../engine/events.ts";
 import { createJob } from "../engine/jobs.ts";
-import { addMoney, addRep, chanceOf, test } from "../engine/rep.ts";
+import { addMoney, addRep, chanceOf, power, RANK_CAPACITY, test } from "../engine/rep.ts";
 import { chance, pick, randInt } from "../engine/rng.ts";
 import { mkActor, npcActor, startScene, thug } from "../engine/scene.ts";
 import { hasTrait } from "../engine/squad.ts";
@@ -265,8 +265,78 @@ registerEvent({
         gs2.flags.donProof = false;
         addRep(gs2, "sospetto", -20, "la verifica ne t'a pas condamné");
         gs2.don.promotionsBlockedUntil = gs2.day + 7;
+        // Propre, mais trop gros pour ton rang : le Don veut que tu plies.
+        if (power(gs2) - RANK_CAPACITY[gs2.player.rank] >= 8) pushEvent(gs2, "ridimensionamento");
       }),
     ];
+  },
+});
+
+// ---------------------------------------------------------------- trop puissant pour ton rang
+
+function overCapacity(gs: GameState): number {
+  return Math.max(0, power(gs) - RANK_CAPACITY[gs.player.rank]);
+}
+
+registerEvent({
+  id: "ridimensionamento",
+  title: "Mista compte",
+  text: (gs) =>
+    `Mista t'attend, assis sur ton scooter, à faire tourner son revolver comme une toupie. « Le Don a compté. Tes hommes, tes commerces, ton argent, ce que la rue dit de toi. » Il range l'arme. « Pour un ${RANKS[gs.player.rank]}, c'est beaucoup. Trop. Un homme qui a plus que son rang, ou bien il monte, ou bien il pense à monter tout seul. Giorno veut savoir lequel tu es. »`,
+  choices: (gs) => {
+    const over = overCapacity(gs);
+    const biz = playerBusinesses(gs);
+    const kb = Math.min(biz.length, Math.max(1, Math.ceil(over / 3)));
+    const ms = activeMembers(gs);
+    const km = Math.min(ms.length, Math.max(1, Math.ceil(over / 6)));
+    const sum = Math.max(5000, Math.round((over * 600) / 500) * 500);
+    const promoPc = Math.max(5, Math.min(85, 20 + gs.player.attrs.carisma * 8 + gs.rep.favore / 3 - gs.rep.sospetto / 2));
+    const out: EventChoice[] = [
+      ch("cedi", `Céder ${kb} commerce${kb > 1 ? "s" : ""} au Don`, (gs2) => {
+        const given = playerBusinesses(gs2).slice(-kb);
+        for (const id of given) gs2.businesses[id].protector = "vertice";
+        log(gs2, "sys", `Tu passes la main : ${given.map((id) => BUSINESS[id].name).join(", ")}. Ils paieront le Don, désormais.`);
+        addRep(gs2, "favore", 5, "tu as compris sans qu'on insiste");
+        addRep(gs2, "sospetto", -8, "", true);
+      }, { disabled: biz.length ? undefined : "tu n'as pas de commerce", hint: "moins de puissance, plus de confiance" }),
+      ch("congeda", `Renvoyer ${km} homme${km > 1 ? "s" : ""} de ta bande`, (gs2) => {
+        const gone = [...activeMembers(gs2)].sort((a, b) => a.lealta - b.lealta).slice(0, km);
+        for (const m of gone) {
+          m.status = "partito";
+          m.task = null;
+          gs2.player.brothers = gs2.player.brothers.filter((b) => b !== m.id);
+        }
+        log(gs2, "sys", `${gone.map((m) => m.name).join(", ")} ${gone.length > 1 ? "quittent" : "quitte"} la bande, sur ordre d'en haut.`);
+        for (const m of activeMembers(gs2)) m.lealta = Math.max(0, m.lealta - 4);
+        addRep(gs2, "favore", 3, "tu as obéi");
+        addRep(gs2, "sospetto", -8, "", true);
+      }, { disabled: ms.length ? undefined : "tu n'as pas d'hommes", hint: "ceux qui restent n'aiment pas voir partir les leurs" }),
+      ch("paga", `Verser ${money(sum)} à la famille`, (gs2) => {
+        addMoney(gs2, -sum, "un tribut pour rassurer le Don");
+        addRep(gs2, "favore", 6, "l'argent rassure");
+        addRep(gs2, "sospetto", -12, "", true);
+      }, { disabled: gs.player.money < sum ? `il te faut ${money(sum)}` : undefined, hint: "tu gardes tout, mais ça coûte" }),
+    ];
+    if (gs.player.rank < 3 && gs.rep.favore >= 45 && gs.rep.rispetto >= 35) {
+      out.push(ch("promo", "« Alors qu'il me fasse monter. »", (gs2) => {
+        if (chance(gs2, promoPc / 100)) {
+          promote(gs2, gs2.player.rank + 1, "Mista rit, puis téléphone. « Il a dit oui. Mieux vaut t'avoir avec nous qu'en face. »");
+        } else {
+          say(gs2, "Mista", "« Il a dit non. Et il n'aime pas qu'on négocie. »");
+          addRep(gs2, "sospetto", 10, "tu as voulu négocier avec le Don");
+          gs2.flags.ultimatum = gs2.day;
+        }
+      }, { chance: Math.round(promoPc), risk: "danger", hint: "le culot peut payer" }));
+    }
+    out.push(ch("rifiuta", "« Ce que j'ai bâti est à moi. »", (gs2) => {
+      gs2.flags.ultimatum = gs2.day;
+      gs2.don.warnings += 1;
+      addRep(gs2, "sospetto", 15, "tu as dit non au Don");
+      addRep(gs2, "rispetto", 5, "la rue sait que tu as tenu tête à Mista");
+      addRep(gs2, "paura", 4, "", true);
+      say(gs2, "Mista", "Il te regarde longtemps. « D'accord. Je lui dirai. » Il démarre ton scooter et s'en va avec.");
+    }, { risk: "mortel", hint: "la prochaine fois, ce ne sera pas Mista qui viendra parler" }));
+    return out;
   },
 });
 
@@ -392,6 +462,21 @@ registerEvent({
         addRep(gs2, "sospetto", -40, "", true);
       }));
     }
+    if (!d.plea) {
+      // Giorno écoute les serments ; il sait aussi ce qu'on lui a rapporté.
+      const known = gs.deeds.filter((x) => x.rule && x.knownBy.includes("don") && gs.day - x.day <= 30).length;
+      const pc = Math.max(5, Math.min(85, 35 + gs.player.attrs.carisma * 8 + gs.rep.onore / 4 - known * 12 - gs.rep.sospetto / 4));
+      out.push(ch("giura", "Lui jurer fidélité, les yeux dans les yeux", (gs2) => {
+        if (chance(gs2, pc / 100)) {
+          addRep(gs2, "sospetto", -15, "Giorno a cru ton serment");
+          addRep(gs2, "favore", 4, "un serment tenu devant le Don");
+          say(gs2, "Giorno", "« Je te crois. Ne me fais pas regretter de croire. »");
+        } else {
+          addRep(gs2, "sospetto", 6, "Giorno a vu ce que tu cachais");
+          say(gs2, "Giorno", "« Tu jures bien. Trop bien. » Mista ne sourit plus.");
+        }
+      }, { chance: Math.round(pc), hint: known ? `il a entendu parler de ${known} de tes fautes` : "rien de grave n'est remonté jusqu'à lui" }));
+    }
     if (!d.plea && gs.player.rank === 1 && gs.rep.favore >= 50 && gs.rep.rispetto >= 25) {
       out.push(ch("promo", "Demander une place de caposquadra", (gs2) => promote(gs2, 2, "Giorno t'a regardé et a dit oui.")));
     }
@@ -490,7 +575,8 @@ registerEvent({
           log(gs2, "sys", "Deux nuits en garde à vue. Pas assez de preuves : on te relâche. Dehors, Naples a continué sans toi.");
           addRep(gs2, "calore", -25, "on n'a rien trouvé contre toi");
           addRep(gs2, "rispetto", 3, "tu n'as rien dit");
-          gs2.day += 2;
+          // Deux nuits en cellule : le temps passe vraiment (et la partie peut finir pendant ce temps).
+          gs2.flags.sleepUntil = gs2.day + 2;
           gs2.flags.cimminoFile = file + 1;
         }
       }, { hint: file >= 2 ? "le dossier est lourd" : "ils n'ont pas grand-chose" }),

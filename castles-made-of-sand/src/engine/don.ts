@@ -6,7 +6,7 @@ import { DISTRICT, NAPLES } from "../content/districts.ts";
 import { hotDeeds, learn, silencedUntil, fearOf } from "./deeds.ts";
 import { endGame } from "./endings.ts";
 import { pushEvent } from "./events.ts";
-import { addRep, minaccia } from "./rep.ts";
+import { addRep, minaccia, power, RANK_CAPACITY } from "./rep.ts";
 import { chance, pick } from "./rng.ts";
 import { mkActor, npcActor, registerGoal, startScene } from "./scene.ts";
 import type { DistrictId, GameState } from "./types.ts";
@@ -32,10 +32,29 @@ export function playerDistricts(gs: GameState): DistrictId[] {
 export function donCouncil(gs: GameState): void {
   const d = gs.don;
   d.lastCouncilDay = gs.day;
+  if (d.fugo === "condanna" || d.fugo === "caccia" || d.fugo === "verifica") return;
+  // Le Don a d'autres soucis : une semaine sans rien de neuf sur toi, et le soupçon retombe.
+  const heard = Number(gs.flags.donHeardDay ?? -99);
+  const quiet = gs.day - heard >= 7;
+  addRep(gs, "sospetto", quiet ? -6 : -2, quiet ? "une semaine sans qu'on parle de toi en haut" : "", !quiet);
+  // Les capi se plaignent au Don de celui qui leur prend leurs commerces.
+  const poached = gs.deeds.filter((x) => x.kind === "sabotaggio" && !x.rule && x.actor === "player" && gs.day - x.day < 7).length;
+  if (poached >= 2) addRep(gs, "sospetto", 4 * (poached - 1), "les capi se plaignent de toi au Don");
   const threat = minaccia(gs);
   const s = gs.rep.sospetto;
-  if (d.fugo === "condanna" || d.fugo === "caccia" || d.fugo === "verifica") return;
   const proof = !!gs.flags.donProof;
+  // Celui qui a dit non au Don et grossit encore : on ne discute plus.
+  if (gs.flags.ultimatum && threat >= 50 && gs.day - Number(gs.flags.ultimatum) <= 30) {
+    startCondanna(gs, "Tu as refusé de plier, et tu as continué à grossir.");
+    return;
+  }
+  // Trop puissant pour ton rang mais propre : on vient d'abord te demander de plier.
+  const over = power(gs) - RANK_CAPACITY[gs.player.rank];
+  if (threat >= 60 && s < 50 && !proof && over >= 15 && gs.day - Number(gs.flags.lastRidimensionamento ?? -99) >= 14) {
+    gs.flags.lastRidimensionamento = gs.day;
+    pushEvent(gs, "ridimensionamento");
+    return;
+  }
   if ((proof && s >= 45) || s >= 50 || threat >= 60) {
     if (d.warnings >= 2 && (s >= 70 || (proof && s >= 60))) {
       startCondanna(gs, "Le conseil n'a pas eu besoin d'enquête cette fois. Tu étais prévenu deux fois.");
@@ -59,7 +78,6 @@ export function donCouncil(gs: GameState): void {
     gs.flags.murolo_visible = false;
     log(gs, "gain", "Les cartes de Murolo ont disparu de tes quartiers. On ne te surveille plus.");
   }
-  addRep(gs, "sospetto", -3, "", true);
   promotionCheck(gs);
 }
 

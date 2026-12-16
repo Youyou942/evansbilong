@@ -9,6 +9,7 @@ import { NPC } from "../content/npcs.ts";
 import { PLAYABLE_STANDS } from "../content/stands.ts";
 import { BACKGROUNDS } from "../content/backgrounds.ts";
 import { npcWhere } from "../engine/world.ts";
+import { squadLimit } from "../engine/squad.ts";
 
 export type Rnd = () => number;
 
@@ -39,14 +40,19 @@ export interface Style {
 
 export const STYLES: Record<string, Style> = {
   caso: { id: "caso", vice: 0, nerve: 0, climb: 0, care: 0, chaos: 1 },
-  onesto: { id: "onesto", vice: -3, nerve: 0.3, climb: 1, care: 1, chaos: 0.1 },
+  onesto: { id: "onesto", vice: -3, nerve: 0.3, climb: 1, care: 1, chaos: 0.04 },
   criminale: { id: "criminale", vice: 3, nerve: 1.5, climb: 0.5, care: 0.2, chaos: 0.1 },
-  ambizioso: { id: "ambizioso", vice: 0.5, nerve: 0.8, climb: 2.5, care: 0.8, chaos: 0.1 },
-  prudente: { id: "prudente", vice: -1, nerve: -1, climb: 0.5, care: 2.5, chaos: 0.1 },
+  ambizioso: { id: "ambizioso", vice: -0.5, nerve: 0.8, climb: 2.5, care: 0.8, chaos: 0.04 },
+  prudente: { id: "prudente", vice: -1, nerve: -1, climb: 0.5, care: 2.5, chaos: 0.04 },
+  /** Le criminel malin : il enfreint le code pour l'argent, et nettoie derrière lui. */
+  furbo: { id: "furbo", vice: 2, nerve: 0.6, climb: 1.2, care: 2.2, chaos: 0.03 },
 };
 
 /** Où le bot veut aller : là où une mission l'attend, ou là où est son donneur. */
+const DOCTOR: DistrictId | null = (Object.keys(DISTRICT) as DistrictId[]).find((d) => DISTRICT[d].places.some((p) => p.services?.includes("medico"))) ?? null;
+
 function wantedDistrict(gs: GameState, rnd: Rnd): DistrictId | null {
+  if (gs.player.ferite >= 2 && gs.player.money >= 300 && DOCTOR) return DOCTOR;
   const jobs = activeJobs(gs);
   if (jobs.length) return jobs[0].district;
   const giver = ["baba", "limoncello", "raffaele", "nduja"].find((g) => npcWhere(gs, g) && !jobs.some((j) => j.giver === g));
@@ -60,9 +66,15 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
   // Un joueur ne répète pas sans fin la même chose ; s'il tourne en rond, il fait avancer le temps.
   const recent = gs.history.slice(-10);
   s -= recent.filter((h) => h === id).length * 2.5;
-  if (freeStreak(gs) > 12 && c.costsPhase) s += 4;
+  const streakNow = freeStreak(gs);
+  if (streakNow > 12 && c.costsPhase) s += 4;
+  // Un joueur qui tourne en rond dans un menu finit par en sortir, ou par laisser passer le temps.
+  if (streakNow > 25 && (id === "back" || id === "sc:back")) s += 6;
+  if (streakNow > 40 && (id === "wait" || id === "sleep" || c.costsPhase)) s += 12;
   const pc = c.chance ?? 70;
   if (c.risk === "violation") s += st.vice * 1.2;
+  // Le prudent garde ses fautes pour ce qui rapporte : pas de cruauté gratuite dans une discussion ou un imprévu.
+  if (c.risk === "violation" && (id.startsWith("ev:") || id.startsWith("sc:g:"))) s -= st.care * 1.2;
   if (c.risk === "mortel") s += st.vice * 0.6 + st.nerve * 0.5 - st.care;
   if (c.risk === "danger") s += st.nerve * 0.5 - st.care * 0.6;
   // Les grands domaines.
@@ -75,7 +87,7 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
   }
   if (id.startsWith("sc:topic:")) s += id.includes("lavoro") ? 4 + st.climb : id.includes("patto") || id.includes("1986") ? 2 : 0.5;
   if (id === "sc:leave") s += gs.scene && gs.scene.topicsAsked.length >= 2 ? 3 : 0.2;
-  if (id === "sc:attack") s += -2 + st.nerve - st.care;
+  if (id === "sc:attack") s += -2 + st.nerve - st.care + (gs.scene?.goal === "chat" ? -2.5 : 1);
   if (id.startsWith("sc:hit:") || id.startsWith("sc:stab:") || id.startsWith("sc:shoot:")) s += 2 + st.nerve + (pc - 50) / 20;
   if (id.startsWith("sc:intimidate:")) s += 1 + (pc - 50) / 25;
   if (id.startsWith("sc:finish:")) s += st.vice - st.care;
@@ -108,7 +120,13 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
       if (what === "lasciare") s -= 4;
     }
   }
-  if (id.startsWith("rec:")) s += gs.player.rank >= 1 ? 3 + st.climb : -3;
+  if (id.startsWith("rec:")) {
+    const parts = id.split(":");
+    const room = gs.members.filter((m) => m.status === "attivo").length < squadLimit(gs);
+    if (parts.length === 2) s += gs.player.rank >= 1 && room ? 3 + st.climb : -3;
+    else if (parts[2] === "caratteristiche" || parts[2] === "ascoltare") s += 0.2;
+    else s += 2 + st.climb;
+  }
   if (id === "menu:bande") s += gs.members.some((m) => m.status === "attivo" && m.task?.kind === "scorta") && rnd() < 0.3 ? 2 : -1;
   if (id.startsWith("mem:") && id.split(":").length === 2) s += 2;
   if (id.startsWith("mem:") && id.includes(":t:")) {
@@ -120,6 +138,8 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
     if (t === "scorta") s += st.care * 0.5;
   }
   if (id.startsWith("task:")) s += 2;
+  if (id.startsWith("job:") && id.endsWith(":garder")) s -= st.care * 2;
+  if (id === "ev:giura") s += 2 + st.care - (gs.rep.sospetto < 15 ? 3 : 0);
   if (id === "menu:rumeurs") s += gs.rep.sospetto >= 20 || gs.don.fugo !== "nessuno" ? 1 + st.care : -1.5;
   if (id.startsWith("rum:") && id.split(":").length === 2) s += st.care;
   if (id.includes(":pagare:") || id.includes(":controvoce") || id.includes(":pulire") || id.includes(":tocco")) s += st.care + (gs.player.money > 2000 ? 1 : -1);
@@ -133,7 +153,9 @@ function scoreChoice(gs: GameState, c: Choice, st: Style, rnd: Rnd): number {
   if (id.startsWith("street:")) {
     if (id === "street:giro") s += 1 + st.nerve * 0.3;
     if (id === "street:cercare") s += gs.player.rank >= 1 ? 1.5 : -5;
-    if (id === "street:spaccio" || id === "street:scippo") s += st.vice * 1.5;
+    if (id === "street:spaccio" || id === "street:scippo") s += st.vice * 1.5 - st.care * (gs.rep.calore / 25);
+    // Le prudent ne deale que la nuit.
+    if (id === "street:spaccio") s += st.care * (gs.phase === 3 ? 1 : -1.5);
     if (id === "street:sfoggiare") s += gs.player.money > 6000 ? 1 : -3;
   }
   if (id.startsWith("place:")) {

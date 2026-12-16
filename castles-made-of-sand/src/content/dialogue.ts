@@ -513,8 +513,9 @@ function takeBusiness(gs: GameState, s: SceneState): void {
   st.sentiment = s.data.threatened ? -20 : 20;
   log(gs, "gain", `${b.name} est maintenant sous ta protection.`);
   if (from !== "none") {
+    // Prendre un client à un autre capo n'est pas trahir le Don : c'est la concurrence, et le capo s'en souviendra.
     commitDeed(gs, {
-      kind: "sabotaggio", text: `pris ${b.name} à ${NPC[from]?.short ?? from}`, district: b.district, rule: "fedelta", severity: 2,
+      kind: "sabotaggio", text: `pris ${b.name} à ${NPC[from]?.short ?? from}`, district: b.district, rule: null, severity: 1,
       witnesses: [`b:${id}`], evidence: 1,
     });
     relFaction(gs, from, -25);

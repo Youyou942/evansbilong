@@ -235,6 +235,9 @@ export function hitChance(gs: GameState, s: SceneState, atk: SceneActor, def: Sc
     if (s.place.crowd >= 2) base -= 8;
   }
   if (atk.id === "player" || atk.side === "ally") base += brothersPresent(gs, s).length * 5;
+  // Les gens ordinaires ne voient pas les Stands : ils ne voient pas venir le coup, et un Stand pare ce qu'ils lancent.
+  if (kind === "fist" && atk.stand && !def.standUser) base += 15;
+  if (kind !== "gun" && def.stand && !atk.standUser && !hasStatus(def, "a_terra")) base -= 10;
   if (def.hidden > 0) return 0;
   if (atk.hidden > 0) base += 30;
   return bound(base);
@@ -537,6 +540,8 @@ function strike(gs: GameState, s: SceneState, a: SceneActor, t: SceneActor, kind
     return false;
   }
   let dmg = kind === "fist" ? 1 : 2;
+  // Le poing d'un Stand de combat brise un homme ordinaire.
+  if (kind === "fist" && a.stand && (STAND_PUNCH[a.stand] ?? 0) >= 1 && !t.standUser) dmg += 1;
   if (a.ai === "fugo") dmg = 2;
   if (r.crit) dmg += 1;
   if (hasStatus(t, "guardia") && kind === "fist") dmg -= 1;
@@ -1343,7 +1348,8 @@ export function closeScene(gs: GameState): void {
     return;
   }
   if ((s.outcome === "sconfitta" || s.outcome === "pietà") && !s.data.handledDefeat) {
-    const lost = Math.round(Math.max(0, gs.player.money) * 0.3);
+    // On ne te prend que ce que tu as sur toi.
+    const lost = Math.min(2000, Math.round(Math.max(0, gs.player.money) * 0.3));
     if (lost > 0) addMoney(gs, -lost, "on t'a fait les poches pendant que tu étais à terre");
     addRep(gs, "rispetto", -4, "tu as perdu un combat");
     narr(gs, "Tu te réveilles sur le pavé, la bouche pleine de sang.");

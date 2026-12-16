@@ -74,7 +74,8 @@ function night(gs: GameState): void {
 
 function heal(gs: GameState): void {
   const p = gs.player;
-  const need = p.ferite >= 3 ? 4 : 3;
+  // Une nuit referme une blessure légère ; une blessure grave en demande deux.
+  const need = p.ferite >= 3 ? 2 : 1;
   if (p.ferite > 0 && gs.day - p.lastHeal >= need) {
     p.ferite -= 1;
     p.lastHeal = gs.day;

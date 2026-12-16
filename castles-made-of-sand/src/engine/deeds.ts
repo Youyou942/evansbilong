@@ -195,7 +195,10 @@ function onDonLearns(gs: GameState, d: Deed): void {
   addUnique(d.revealed, "don");
   d.reportedToDon = true;
   if (d.rule) {
-    addRep(gs, "sospetto", d.severity * 5 * c, `ce que tu as fait est remonté jusqu'au Don (${d.text})`);
+    gs.flags.donHeardDay = gs.day;
+    // Un homme en qui le Don a confiance a droit au bénéfice du doute ; la chute n'en est que plus dure.
+    const trust = gs.rep.favore >= 60 ? 0.6 : gs.rep.favore >= 40 ? 0.8 : 1;
+    addRep(gs, "sospetto", d.severity * 5 * c * trust, `ce que tu as fait est remonté jusqu'au Don (${d.text})`);
     addRep(gs, "favore", -d.severity * 2 * c, "", true);
     if (d.severity >= 5 && c >= 0.6) gs.flags.donProof = true;
     log(gs, "warn", `Quelqu'un a parlé : le Don sait que tu as ${d.text}.`);

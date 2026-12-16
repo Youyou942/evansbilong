@@ -76,7 +76,16 @@ export function cityOptions(gs: GameState): Choice[] {
   out.push(...menuEntries(gs));
   out.push(...moveOptions(gs));
   out.push(...timeOptions(gs));
-  return out;
+  return tooHurt(gs, out);
+}
+
+/** Gravement blessé, on ne part pas chercher la bagarre : il faut d'abord se soigner. */
+function tooHurt(gs: GameState, list: Choice[]): Choice[] {
+  if (gs.player.ferite < 3) return list;
+  for (const c of list) {
+    if (!c.disabled && c.costsPhase && (c.risk === "danger" || c.risk === "mortel" || c.risk === "violation")) c.disabled = "trop blessé : soigne-toi d'abord";
+  }
+  return list;
 }
 
 function menuOptions(gs: GameState, m: string): Choice[] | null {
@@ -278,10 +287,10 @@ function placeOptions(gs: GameState): Choice[] {
             out.push(A(gs, `place:${pl.id}:curarsi`, `Te faire soigner par le dottor Vinicio (${cost} €)`, "Lieux", () => {
               at(gs, pl.id);
               addMoney(gs, -cost, "le dottor Vinicio");
-              p.ferite = Math.max(0, p.ferite - 1);
+              p.ferite = Math.max(0, p.ferite - 2);
               p.lastHeal = gs.day;
               narr(gs, "Il recoud sans poser de questions. « Évitez les escaliers. Et les gens. »");
-            }, { disabled: p.money < cost ? `pas ${cost} €` : undefined, hint: "une blessure en moins, et pas de rapport à la police" }));
+            }, { disabled: p.money < cost ? `pas ${cost} €` : undefined, hint: "deux blessures en moins, et pas de rapport à la police" }));
           }
           const hurt = activeMembers(gs).filter((m) => m.ferite > 0);
           if (hurt.length) {
@@ -494,8 +503,8 @@ function businessMenu(gs: GameState, id: string): Choice[] | null {
     const rival = b.protector;
     const capo = capoName(rival);
     out.push(A(gs, `biz:${id}:prendere`, `Convaincre ${def.owner} de passer sous ta protection`, G, () => talk(G, "protezione", { rival }, `${def.owner} baisse la voix. « Je paie déjà ${capo}. Vous le savez. »`), {
-      risk: "violation", disabled: p.rank < 1 ? "il faut être Soldato" : undefined,
-      hint: `prendre un commerce à ${capo} : il se vengera`,
+      risk: "danger", disabled: p.rank < 1 ? "il faut être Soldato" : undefined,
+      hint: `prendre un client à ${capo} : ce n'est pas contre le code, mais il se vengera, et le Don compte ta puissance`,
     }));
     out.push(A(gs, `biz:${id}:sabotare`, "Saccager la boutique, de nuit", G, () => {
       at(gs, id);
@@ -915,17 +924,19 @@ function streetOptions(gs: GameState): Choice[] {
       const gain = randInt(gs, 40, 260) * (d === "chiaia" || d === "toledo" ? 2 : 1);
       addMoney(gs, gain, "un portefeuille");
       commitDeed(gs, { kind: "furto", text: `détroussé un passant à ${districtName(d)}`, district: d, victimType: "civile", witnesses: [`x:un passant|${d}`], evidence: 0, quiet: true });
-    }, { risk: "violation", hint: "de l'argent facile, la honte en plus" }));
+    }, { risk: "danger", hint: "de l'argent facile ; la honte en plus, et la police si le passant porte plainte" }));
   }
   const supply = Number(p.items.droga ?? 0);
   if (supply > 0 || Number(gs.flags.babaDeal ?? 0) >= 2) {
+    const night = gs.phase === 3;
     out.push(A(gs, "street:spaccio", "Vendre de la drogue", "Rue", () => {
-      const gain = randInt(gs, 600, 1800) * (d === "chiaia" || d === "vomero" ? 1.6 : 1);
+      const gain = Math.round(randInt(gs, 1200, 3000) * (d === "chiaia" || d === "vomero" ? 1.6 : 1));
       if (supply > 0) p.items.droga = supply - 1;
       p.drugDeals += 1;
       addMoney(gs, gain, "la came");
-      commitDeed(gs, { kind: "spaccio", text: `vendu de la drogue à ${districtName(d)}`, district: d, witnesses: [`c:${d}`], evidence: 1 });
-    }, { risk: "violation", hint: "beaucoup d'argent ; Giorno a interdit la drogue" }));
+      // De jour, le quartier voit tout ; la nuit, il n'y a que l'acheteur.
+      commitDeed(gs, { kind: "spaccio", text: `vendu de la drogue à ${districtName(d)}`, district: d, witnesses: night ? [] : [`c:${d}`], evidence: night ? 0 : 1 });
+    }, { risk: "violation", hint: night ? "beaucoup d'argent ; la nuit, personne ne voit rien, mais Giorno a interdit la drogue" : "beaucoup d'argent ; en plein jour, tout le quartier te voit" }));
   }
   if (p.rank >= 1) {
     out.push(A(gs, "street:cercare", "Chercher des gens pour ta bande", "Rue", () => {
