@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel 5D's · prototype</title>
+<meta name="claude:search" content="Prototype jouable de duel de cartes à 9000 LP contre un bot local, en français, centré sur deux duellistes du manga 5D's : main vide et survie à zéro d'un côté, invocations Synchro combinées de l'autre. On choisit son camp et celui du bot, on lance un duel rapide, on inspecte chaque carte et on charge des positions de test. Interface sobre sans illustrations, de type simulateur de jeu de cartes à collectionner.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#151515);--panel:light-dark(#fff,#1f1f1f);--ink:light-dark(#151515,#ececec);--mut:light-dark(#5d5d5d,#a9a9a9);--line:light-dark(#d4d4d0,#3a3a3a);--acc:light-dark(#b0122b,#ff5a6e);--ok:light-dark(#1d6b35,#62c27f);--sel:light-dark(#fff3c4,#4a3f10);--me:light-dark(#eef4ff,#1c2636);--op:light-dark(#fff0f0,#341d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:6}
+header h1{font-size:18px;margin:0 12px 0 0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[disabled]{opacity:.45;cursor:not-allowed}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.prim{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+h2{font-size:20px;margin:6px 0 12px}
+h3{font-size:15px;margin:14px 0 6px}
+.mut{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:10px 0 18px}
+.bloc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.perso{display:block;width:100%;text-align:left;padding:10px 12px;margin:6px 0}
+.perso b{display:block;font-size:16px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:14px}
+@media(max-width:900px){.duel{grid-template-columns:minmax(0,1fr)}}
+.camp{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0}
+.camp.op{background:var(--op)}.camp.me{background:var(--me)}
+.info{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}
+.lp{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.zero{color:var(--acc);font-weight:700}
+.zone{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:4px 0}
+.c{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:5px 6px;min-height:74px;font-size:12.5px;line-height:1.25;text-align:left;width:100%;display:flex;flex-direction:column;gap:2px}
+.c.vide{border-style:dashed;background:transparent;cursor:default}
+.c.sel{outline:3px solid var(--acc);background:var(--sel)}
+.c.jouable{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.c .n{font-weight:600;font-size:12.5px}
+.c .s{font-variant-numeric:tabular-nums}
+.c.def .s::after{content:" · défense";color:var(--mut)}
+.c.verso{background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 6px,var(--line) 6px,var(--line) 7px)}
+.badge{display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;border:1px solid var(--line);margin-right:3px}
+.badge.r{border-color:var(--acc);color:var(--acc)}
+.badge.g{border-color:var(--ok);color:var(--ok)}
+.main{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:6px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.barre .ph{font-weight:600}
+.attente{border:2px solid var(--acc);border-radius:8px;padding:10px;background:var(--panel);margin:8px 0}
+.attente button{display:block;width:100%;text-align:left;margin:5px 0}
+.insp .act button{display:block;width:100%;text-align:left;margin:5px 0}
+.texte{white-space:pre-wrap}
+.journal{max-height:340px;overflow:auto;font-size:13px;border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+.journal p{margin:2px 0}
+.journal .pv{color:var(--mut);font-style:italic}
+.journal .def{color:var(--acc);font-weight:600}
+.res{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.res .bloc{max-width:460px;width:100%}
+.res h2{font-size:26px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.ok{color:var(--ok);font-weight:600}.ko{color:var(--acc);font-weight:600}
+details summary{cursor:pointer;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Duel 5D's · prototype</h1>
+  <nav id="nav">
+    <button data-vue="accueil" class="on">Duel rapide</button>
+    <button data-vue="tests">Tests</button>
+    <button data-vue="cartes">Cartes</button>
+    <button data-vue="regles">Règles</button>
+  </nav>
+  <span class="mut">Sans direction artistique : prototype de règles et de bot.</span>
+</header>
+<main id="app"><p>Chargement du moteur…</p></main>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
