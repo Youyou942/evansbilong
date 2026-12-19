@@ -1,0 +1,60 @@
+RAPPORT DE VÉRIFICATION — listes-v1 / catalogue-recherche-v1
+Généré par outils/verifier_listes.py à partir des deux fichiers JSON de donnees/.
+
+1. Catalogue
+  40 entrées : Complément = 1, Exclue = 3, Observée (aperçue) = 4, Observée (jouée) = 32
+  Les 37 lignes du CSV fourni (K01-K16, C01-C21) sont toutes traitées.
+  Lignes ajoutées au registre : K17 (Exclue), K18 (Exclue), C22 (Complément)
+
+2. Liste KIRYU_M5DS_V1 — Kiryu (Kalin Kessler)
+  Nature : Liste de recherche adaptée (version historique jouable), cartes attestées uniquement
+  Main Deck : 40 cartes (Magie 3, Monstre 26, Piège 11)
+  Extra Deck : 2 cartes
+  OK : total Main = 40 (cible de travail du dossier)
+  Exemplaires prouvés par le manga : 15 ; places choisies pour le jeu : 27 (dont 0 exemplaire(s) de complément)
+  Cartes distinctes : 14 en Main, 1 en Extra
+  Synchro (1 Syntoniseur + 1 à 3 non-Syntoniseurs, matériaux génériques) :
+    Dragon Ogre du Néant (niv. 8) : 12 combinaison(s) OK ; ex. Sage Enfernité(2)+Archer Enfernité(6), Sage Enfernité(2)+Patriarche Enfernité(4)+Pion Enfernité(1)+Pion Enfernité(1), Sage Enfernité(2)+Chevalier Enfernité(3)+Chevalier Enfernité(3), Sage Enfernité(2)+Chevalier Enfernité(3)+Reine Enfernité(3)
+    attestée ch. 19 : Sage Enfernité + Porte-Bouclier Enfernité + Porte-Lance Enfernité = Dragon Ogre du Néant : légale
+  Accès (loi hypergéométrique, deck de 40) :
+    groupe | exemplaires | 5 cartes (1er joueur) | 6 cartes (2nd joueur) | 10 cartes vues
+    Sage ou Contrat (videurs de main) | 6 | 57.7% | 65.0% | 84.5%
+    Sage, Contrat ou Chevalier | 9 | 74.2% | 80.8% | 94.8%
+    Sage (seul Syntoniseur) | 3 | 33.8% | 39.4% | 58.9%
+    Portail Zéro | 2 | 23.7% | 28.1% | 44.2%
+    Main de 5 sans Sage ni Contrat : 42.3%
+    Main de 6 sans Sage ni Contrat : 35.0%
+
+2. Liste CROW_M5DS_V1 — Crow Hogan
+  Nature : Liste de recherche adaptée (version historique jouable), 1 complément marqué
+  Main Deck : 40 cartes (Magie 7, Monstre 26, Piège 7)
+  Extra Deck : 7 cartes
+  OK : total Main = 40 (cible de travail du dossier)
+  Exemplaires prouvés par le manga : 21 ; places choisies pour le jeu : 26 (dont 2 exemplaire(s) de complément)
+  Cartes distinctes : 18 en Main, 4 en Extra
+  Synchro (1 Syntoniseur + 1 à 3 non-Syntoniseurs, matériaux génériques) :
+    Aile Noire - Gram l'Étoile Brillante (niv. 5) : 5 combinaison(s) OK ; ex. Jul la Nouvelle Lune(1)+Bora la Lance(4), Jul la Nouvelle Lune(1)+Kris la Fissure de l'Aube(4), Jul la Nouvelle Lune(1)+Shura la Flamme Bleue(4), Sharnga la Lune Descendante(2)+Damascus de la Nuit Polaire(3)
+    Aile Noire - Nothung la Lumière d'Étoile (niv. 6) : 9 combinaison(s) OK ; ex. Mistral le Tourbillon(3)+Damascus de la Nuit Polaire(3), Mistral le Tourbillon(3)+Gladius du Soleil de Minuit(3), Jul la Nouvelle Lune(1)+Sirocco l'Aube(5), Jul la Nouvelle Lune(1)+Gram l'Étoile Brillante(5)
+    Dompteur Aile Noire - Joe Faucon Obsidienne (niv. 7) : 12 combinaison(s) OK ; ex. Mistral le Tourbillon(3)+Bora la Lance(4), Mistral le Tourbillon(3)+Kris la Fissure de l'Aube(4), Mistral le Tourbillon(3)+Shura la Flamme Bleue(4), Jul la Nouvelle Lune(1)+Damascus de la Nuit Polaire(3)+Damascus de la Nuit Polaire(3)
+    Dragon Ragesombre Plumenoire (niv. 8) : 15 combinaison(s) OK ; ex. Mistral le Tourbillon(3)+Sirocco l'Aube(5), Mistral le Tourbillon(3)+Gram l'Étoile Brillante(5), Jul la Nouvelle Lune(1)+Bora la Lance(4)+Damascus de la Nuit Polaire(3), Jul la Nouvelle Lune(1)+Bora la Lance(4)+Gladius du Soleil de Minuit(3)
+    attestée ch. 14 et 27 : Aile Noire - Sharnga la Lune Descendante + Aile Noire - Gladius du Soleil de Minuit = Aile Noire - Gram l'Étoile Brillante : légale
+    attestée ch. 43 : Aile Noire - Jul la Nouvelle Lune + Aile Noire - Kris la Fissure de l'Aube = Aile Noire - Gram l'Étoile Brillante : légale
+    attestée ch. 14 : Aile Noire - Pinaki la Lune Ascendante + Aile Noire - Kris la Fissure de l'Aube = Dompteur Aile Noire - Joe Faucon Obsidienne : légale
+    attestée ch. 27 : Aile Noire - Pinaki la Lune Ascendante + Aile Noire - Damascus de la Nuit Polaire = Aile Noire - Nothung la Lumière d'Étoile : légale
+    attestée ch. 39 : Aile Noire - Jul la Nouvelle Lune + Dompteur Aile Noire - Joe Faucon Obsidienne = Dragon Ragesombre Plumenoire : légale
+    attestée ch. 43 : Aile Noire - Pinaki la Lune Ascendante + Aile Noire - Gram l'Étoile Brillante = Dragon Ragesombre Plumenoire : légale
+  Accès (loi hypergéométrique, deck de 40) :
+    groupe | exemplaires | 5 cartes (1er joueur) | 6 cartes (2nd joueur) | 10 cartes vues
+    au moins 1 Syntoniseur | 12 | 85.1% | 90.2% | 98.5%
+    Retour Noir (complément) | 2 | 23.7% | 28.1% | 44.2%
+    Gale/Mistral (réponse au Dragon Ogre) | 3 | 33.8% | 39.4% | 58.9%
+    Syntoniseur ET non-Syntoniseur en main (5 cartes) : 75.4%
+    Syntoniseur ET non-Syntoniseur en main (6 cartes) : 84.3%
+
+3. Exports
+  recherche/registre_5Ds_v1.csv : 40 lignes, 37 colonnes
+  recherche/decklists_v1.csv : 37 lignes
+  Format registre_5Ds_v1.csv : BOM UTF-8 + CRLF OK
+  Format decklists_v1.csv : BOM UTF-8 + CRLF OK
+
+RÉSULTAT : SUCCÈS, aucune erreur

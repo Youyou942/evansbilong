@@ -1,0 +1,79 @@
+{
+  "version": "listes-v1",
+  "date": "2026-12-19",
+  "avertissement": "Propositions de decklists de RECHERCHE. Aucune de ces listes n'est une decklist officielle : le manga ne montre jamais un deck complet. Le minimum prouvé vient des duels relevés ; tout exemplaire au-delà est un choix de jeu justifié ci-dessous.",
+  "parametres": {
+    "taille_main_visee": 40,
+    "max_exemplaires": 3,
+    "source_taille": "Proposition de travail du dossier (modifiable), pas une décision d'Evans.",
+    "main_depart": 5,
+    "premier_joueur_pioche_t1": false
+  },
+  "listes": [
+    {
+      "id": "KIRYU_M5DS_V1",
+      "personnage": "Kiryu (Kalin Kessler)",
+      "variante": "Kiryu · manga 5D's · deck présent (ch. 14-33)",
+      "nature": "Liste de recherche adaptée (version historique jouable), cartes attestées uniquement",
+      "complements": 0,
+      "main": [
+        {"ref": "K01", "qte": 3, "justification": "Attaquant principal main vide (2000, attaque directe) : seule pression sans Synchro. 3 pour l'avoir tôt."},
+        {"ref": "K02", "qte": 3, "justification": "Agit depuis le Cimetière ; chaque exemplaire protège un monstre. Doit être défaussé, d'où 3."},
+        {"ref": "K03", "qte": 3, "justification": "Moteur de résurrection (2 Enfernité niveau 3 ou moins). Quasi injouable en main (niveau 7) : 3 maximise l'accès mais crée des mains lourdes. Premier candidat à 2."},
+        {"ref": "K04", "qte": 3, "justification": "Corps niveau 3 pour Sage (2+3+3) et troisième moyen de vider la main (coût de résurrection)."},
+        {"ref": "K05", "qte": 2, "justification": "Un seul exemplaire au Cimetière suffit, un second ne cumule rien. 2 pour l'atteindre par défausse sans multiplier les corps à 0/0."},
+        {"ref": "K06", "qte": 3, "justification": "Condition de victoire : attaque directe du Dragon Ogre. Chaque exemplaire au Cimetière donne un attaquant direct par tour."},
+        {"ref": "K07", "qte": 3, "justification": "Seul Syntoniseur de Kiryu et l'une des deux cartes qui vident la main. Sans Sage, aucun Dragon Ogre par Synchro."},
+        {"ref": "K08", "qte": 3, "justification": "Niveau 3 pour Sage ; mur de 1900 DEF main vide ; cible de Général."},
+        {"ref": "K09", "qte": 3, "justification": "Niveau 3 pour Sage ; 1900 ATK main vide ; cible de Général."},
+        {"ref": "K12", "qte": 3, "justification": "Seconde carte qui vide la main : met Portail Zéro, Pion, Reine et Patriarche au Cimetière (ch. 32)."},
+        {"ref": "K13", "qte": 3, "justification": "Protection limitée à 1 fois par tour : les doublons servent à l'avoir posé avant de vider la main et à remplacer un exemplaire perdu."},
+        {"ref": "K14", "qte": 3, "justification": "Seule réponse active de Kiryu pendant le tour adverse ; punit l'attaque directe."},
+        {"ref": "K15", "qte": 3, "justification": "Protection de combat 1 fois par tour ; doit être posé avant de vider la main."},
+        {"ref": "K16", "qte": 2, "justification": "Signature. Utilisable 1 fois par duel et mort en main tant qu'il n'est pas défaussé. 2 = compromis entre accès à la signature et cartes mortes, à calibrer par simulation."}
+      ],
+      "extra": [
+        {"ref": "K11", "qte": 2, "justification": "Synchro principal ET cible obligatoire du Portail Zéro : avec 1 seul exemplaire, le perdre après une Synchro rend le Portail mort. Hypothèse fragile : dans le récit, les Duel Dragons sont uniques."}
+      ],
+      "exclusions": [
+        {"ref": "K10", "motif": "Carte de Jack prêtée puis rendue (ch. 22, 31)."},
+        {"ref": "K17", "motif": "Deck passé, effet non révélé."},
+        {"ref": "K18", "motif": "Deck passé, effet non révélé."}
+      ]
+    },
+    {
+      "id": "CROW_M5DS_V1",
+      "personnage": "Crow Hogan",
+      "variante": "Crow · manga 5D's (ch. 14-44)",
+      "nature": "Liste de recherche adaptée (version historique jouable), 1 complément marqué",
+      "complements": 1,
+      "main": [
+        {"ref": "C07", "qte": 3, "justification": "Syntoniseur niveau 3 joué dans 3 duels ; invocation normale de départ ; mène à Hawk Joe (avec Kris) et Black Feather (avec Gram)."},
+        {"ref": "C08", "qte": 3, "justification": "Syntoniseur niveau 2 gratuit contre Kiryu (Archer 2000, Général 2700, Dragon Ogre 3000) ; Gram avec Gladius."},
+        {"ref": "C05", "qte": 3, "justification": "Seul Syntoniseur niveau 1 : Hawk Joe + Jul = Black Feather, Kris + Jul = Gram. Aucun effet : risque de carte morte hors Synchro, noté."},
+        {"ref": "C06", "qte": 3, "justification": "Extension gratuite (un Aile Noire suffit), niveau 4 pour Hawk Joe et Gram, insensible aux Magies/Pièges."},
+        {"ref": "C04", "qte": 3, "justification": "Extension gratuite, niveau 3 pour Gram et Nothung, mur indestructible au combat."},
+        {"ref": "C01", "qte": 3, "justification": "Extension gratuite ; dégâts perçants contre les défenseurs de Kiryu (Porte-Bouclier 1900 DEF, Patriarche 2000 DEF) et pour faire avancer l'Horloge du Néant. Texte emprunté."},
+        {"ref": "C03", "qte": 3, "justification": "Réponse la plus directe au Dragon Ogre en combat (3000 → 1500) ; Syntoniseur supplémentaire. Texte et type empruntés : hypothèse fragile."},
+        {"ref": "C02", "qte": 3, "justification": "Bonus rapide de 500 : permet à Hawk Joe (2600) de dépasser le Dragon Ogre (3000). Niveau 3 pour Nothung."},
+        {"ref": "C09", "qte": 1, "justification": "Seulement aperçue (ch. 44), texte emprunté ; invocation normale sans condition. Quantité minimale."},
+        {"ref": "C10", "qte": 1, "justification": "Seulement aperçue (ch. 44), texte emprunté ; finisseur par cumul d'ATK. Quantité minimale."},
+        {"ref": "C15", "qte": 2, "justification": "Ne sert qu'avec Hawk Joe en jeu : 2 plutôt que 3."},
+        {"ref": "C16", "qte": 2, "justification": "Relance un combat perdu ; coût : 1 carte Aile Noire en main. 2 car situationnelle."},
+        {"ref": "C17", "qte": 2, "justification": "Pioche 2 avec 3 Synchro sur le terrain (le Dragon Ogre de Kiryu compte). Condition exigeante : 2."},
+        {"ref": "C18", "qte": 1, "justification": "Attestée (ch. 27) mais morte contre Kiryu (aucun Synchro niveau 9). Gardée à 1 pour les futurs adversaires Synchro ; candidate au retrait (D8)."},
+        {"ref": "C19", "qte": 2, "justification": "Remet le Dragon Ogre et les porteurs à leurs valeurs d'origine ; jouable depuis la main en fin de partie (4 noms au Cimetière)."},
+        {"ref": "C20", "qte": 2, "justification": "Retour après un tour destructeur ; ranime Nothung (800 dégâts) et rassemble l'ATK."},
+        {"ref": "C21", "qte": 1, "justification": "Attestée, presque morte contre Kiryu (3000/3000). 1 seul exemplaire."},
+        {"ref": "C22", "qte": 2, "justification": "COMPLÉMENT (emprunt anime). Seule riposte sans destruction : renvoie le dragon lié (fin de l'État Zéro) ou un Enfernité, ce qui remplit la main de Kiryu. 2 et non 3 pour ne pas en faire la stratégie principale."}
+      ],
+      "extra": [
+        {"ref": "C11", "qte": 2, "justification": "Synchro de niveau 5 le plus fréquent (ch. 14, 27, 43) ; 2 pour en refaire un après une destruction."},
+        {"ref": "C12", "qte": 2, "justification": "Dégâts d'effet en revenant du Cimetière ; 2 pour la cible de Hawk Joe et de Delta Union."},
+        {"ref": "C13", "qte": 2, "justification": "Dompteur nécessaire à Cyclone Noir et pivot de résurrection ; 2 en cas de destruction."},
+        {"ref": "C14", "qte": 1, "justification": "Dragon unique dans le récit (gagné contre Dark Crow) ; finisseur, pas une ressource dont dépend une autre carte."}
+      ],
+      "exclusions": []
+    }
+  ]
+}
